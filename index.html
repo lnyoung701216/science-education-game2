@@ -520,7 +520,6 @@ function onUser(user) {
   if ($("game").classList.contains("show")) renderGuestNote();
 }
 
-
 function updateHomeButton(){
   const sb = $("saveLoginButton");
   if (currentUser) {
@@ -748,7 +747,6 @@ function renderInterview(){
   $("ivRole").textContent = s.role;
   $("ivBase").textContent = `안정 시 심박 ${s.base} BPM`;
 
-  // 대화 로그
   const logs = G.order.filter(id => QMAP[id].sid === s.id);
   $("log").innerHTML = logs.map(id => {
     const q = QMAP[id], d = q.bpm - s.base;
@@ -757,15 +755,12 @@ function renderInterview(){
   }).join("");
   const lg = $("log"); lg.scrollTop = lg.scrollHeight;
 
-  // 질문 버튼
   $("qs").innerHTML = QUESTIONS[s.id].map(q => {
     const done = !!G.asked[q.id];
     const dis = done || G.ap < 1 || G.done;
     return `<button class="qbtn" ${dis ? "disabled" : ""} onclick="ask('${q.id}')"><span>${done ? "✓ " : ""}${q.q}</span><span class="c">${done ? "완료" : "1pt"}</span></button>`;
   }).join("");
 
-  // 모니터 대기 상태
-  const last = lastBpmOf(s.id);
   mon.target = s.base;
   if (!mon.started) { mon.bpm = s.base; mon.started = true; }
   const lastQ = [...G.order].reverse().map(id => QMAP[id]).find(q => q.sid === s.id);
@@ -784,7 +779,6 @@ window.ask = function (qid) {
   G.ap -= 1; G.asked[qid] = true; G.order.push(qid);
   persist();
 
-  // 심박 반응
   mon.target = q.bpm;
   clearTimeout(reactTimer);
   reactTimer = setTimeout(() => { mon.target = s.base + Math.round((q.bpm - s.base) * 0.25); }, 4500);
@@ -857,7 +851,7 @@ function buildNotes(){
 /* ==========================================================
    심전도 모니터 (Canvas)
 ========================================================== */
-const mon = { bpm: 80, target: 80, phase: 0, buf: [], w: 0, h: 0, started: false, shown: 0, lastNum: 0 };
+const mon = { bpm: 80, target: 80, phase: 0, buf: [], w: 0, h: 0, started: false };
 let monRunning = false, lastTs = 0, simT = 0;
 
 function setupMonitor(){
@@ -885,10 +879,9 @@ function monLoop(ts){
   const dt = Math.min(0.1, (ts - lastTs) / 1000);
   lastTs = ts;
 
-  // BPM 부드럽게 이동 + 약간의 변동
   mon.bpm += (mon.target - mon.bpm) * Math.min(1, dt * 1.1);
 
-  const rate = 100; // 초당 샘플
+  const rate = 100;
   const need = Math.round(dt * rate);
   const maxLen = Math.ceil(mon.w / 2) + 2;
   for (let i = 0; i < need; i++) {
@@ -900,7 +893,6 @@ function monLoop(ts){
 
   draw();
 
-  // 숫자/칩 갱신
   simT += dt;
   if (simT > 0.35) {
     simT = 0;
@@ -1041,6 +1033,7 @@ window.retry = function () {
   openBrief();
 };
 
+/* ========== 시작 ========== */
 onUser(null);
 (async function initFirebase(){
   try {
