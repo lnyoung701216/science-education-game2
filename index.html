@@ -1,4485 +1,1063 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>심박 추적 - AI 과학 추리게임</title>
-
-  <style>
-
-    /* ========================================
-       기본 설정
-    ======================================== */
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family:
-        Pretendard,
-        "Noto Sans KR",
-        Arial,
-        sans-serif;
-
-      background: #0b1015;
-      color: #f4f7f8;
-
-      overflow-x: hidden;
-    }
-
-    button {
-      font-family: inherit;
-    }
-
-
-
-    /* ========================================
-       배경
-    ======================================== */
-
-    body::before {
-      content: "";
-
-      position: fixed;
-      inset: 0;
-
-      pointer-events: none;
-
-      background:
-        radial-gradient(
-          circle at 80% 20%,
-          rgba(45, 178, 160, 0.10),
-          transparent 32%
-        ),
-        radial-gradient(
-          circle at 15% 80%,
-          rgba(60, 100, 140, 0.10),
-          transparent 35%
-        );
-
-      z-index: -2;
-    }
-
-
-
-    /* ========================================
-       헤더
-    ======================================== */
-
-    header {
-      position: fixed;
-
-      top: 0;
-      left: 0;
-
-      width: 100%;
-      height: 76px;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 0 7%;
-
-      background: rgba(11, 16, 21, 0.88);
-
-      backdrop-filter: blur(15px);
-
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-
-      z-index: 1000;
-    }
-
-
-
-    /* 로고 */
-
-    .logo {
-      display: flex;
-      align-items: center;
-
-      gap: 12px;
-
-      font-size: 19px;
-      font-weight: 800;
-
-      letter-spacing: -0.5px;
-    }
-
-    .logo-mark {
-      width: 40px;
-      height: 40px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border-radius: 12px;
-
-      background: rgba(52, 199, 176, 0.12);
-
-      border: 1px solid rgba(52, 199, 176, 0.25);
-
-      color: #45d5bd;
-
-      font-size: 20px;
-    }
-
-
-
-    /* 메뉴 */
-
-    .header-right {
-      display: flex;
-      align-items: center;
-
-      gap: 30px;
-    }
-
-    nav {
-      display: flex;
-
-      gap: 30px;
-    }
-
-    nav a {
-      color: #aeb8be;
-
-      text-decoration: none;
-
-      font-size: 14px;
-      font-weight: 600;
-
-      transition: 0.2s;
-    }
-
-    nav a:hover {
-      color: #ffffff;
-    }
-
-
-
-    /* ========================================
-       Google 로그인 버튼
-    ======================================== */
-
-    .google-login {
-      min-height: 43px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 10px;
-
-      padding: 0 16px;
-
-      background: rgba(255,255,255,0.05);
-
-      color: #f2f5f6;
-
-      border: 1px solid rgba(255,255,255,0.14);
-
-      border-radius: 10px;
-
-      font-size: 13px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .google-login:hover {
-      background: rgba(255,255,255,0.1);
-
-      border-color: rgba(255,255,255,0.25);
-    }
-
-    .google-symbol {
-      width: 24px;
-      height: 24px;
-
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      border-radius: 50%;
-
-      background: white;
-
-      color: #4285f4;
-
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .profile-image {
-      width: 28px;
-      height: 28px;
-
-      border-radius: 50%;
-
-      object-fit: cover;
-    }
-
-
-
-    /* ========================================
-       메인
-    ======================================== */
-
-    .hero {
-      position: relative;
-
-      min-height: 100vh;
-
-      display: grid;
-
-      grid-template-columns:
-        1fr
-        0.95fr;
-
-      align-items: center;
-
-      gap: 75px;
-
-      padding: 145px 7% 80px;
-    }
-
-
-
-    /* 배경 그리드 */
-
-    .grid-bg {
-      position: absolute;
-
-      inset: 0;
-
-      pointer-events: none;
-
-      background-image:
-        linear-gradient(
-          rgba(255,255,255,0.025) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(255,255,255,0.025) 1px,
-          transparent 1px
-        );
-
-      background-size: 45px 45px;
-
-      mask-image:
-        linear-gradient(
-          to bottom,
-          transparent,
-          black 20%,
-          black 75%,
-          transparent
-        );
-
-      z-index: -1;
-    }
-
-
-
-    /* ========================================
-       왼쪽 설명
-    ======================================== */
-
-    .hero-left {
-      max-width: 670px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-
-      gap: 8px;
-
-      padding: 8px 14px;
-
-      margin-bottom: 24px;
-
-      border-radius: 30px;
-
-      background: rgba(53, 199, 177, 0.1);
-
-      border: 1px solid rgba(53, 199, 177, 0.2);
-
-      color: #56d8c3;
-
-      font-size: 12px;
-      font-weight: 800;
-
-      letter-spacing: 0.5px;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-
-      border-radius: 50%;
-
-      background: #43d2bb;
-
-      box-shadow:
-        0 0 10px rgba(67, 210, 187, 0.8);
-    }
-
-
-
-    h1 {
-      font-size: clamp(48px, 5vw, 76px);
-
-      line-height: 1.07;
-
-      letter-spacing: -4px;
-
-      margin-bottom: 25px;
-    }
-
-    h1 span {
-      color: #46d0b9;
-    }
-
-
-
-    .description {
-      max-width: 600px;
-
-      color: #9ba8af;
-
-      font-size: 17px;
-
-      line-height: 1.9;
-
-      word-break: keep-all;
-    }
-
-
-
-    /* ========================================
-       메인 버튼
-    ======================================== */
-
-    .hero-buttons {
-      display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 12px;
-
-      margin-top: 35px;
-    }
-
-    .start-button {
-      padding: 15px 25px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      background: #39bea8;
-
-      color: #07110f;
-
-      font-size: 14px;
-      font-weight: 800;
-
-      cursor: pointer;
-
-      transition: 0.25s;
-
-      box-shadow:
-        0 8px 30px rgba(57, 190, 168, 0.15);
-    }
-
-    .start-button:hover {
-      transform: translateY(-2px);
-
-      background: #4bd1b9;
-    }
-
-
-
-    .secondary-button {
-      padding: 15px 23px;
-
-      border: 1px solid rgba(255,255,255,0.13);
-
-      border-radius: 10px;
-
-      background: rgba(255,255,255,0.04);
-
-      color: #e0e6e8;
-
-      font-size: 14px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .secondary-button:hover {
-      background: rgba(255,255,255,0.08);
-    }
-
-
-
-    /* ========================================
-       작은 특징
-    ======================================== */
-
-    .features {
-      display: flex;
-
-      gap: 40px;
-
-      margin-top: 48px;
-    }
-
-    .feature-title {
-      margin-bottom: 4px;
-
-      color: #e7eeee;
-
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .feature-text {
-      color: #728087;
-
-      font-size: 12px;
-    }
-
-
-
-    /* ========================================
-       오른쪽 수사 모니터
-    ======================================== */
-
-    .monitor-card {
-      position: relative;
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(21,30,38,0.98),
-          rgba(12,18,23,0.98)
-        );
-
-      border: 1px solid rgba(255,255,255,0.09);
-
-      border-radius: 23px;
-
-      padding: 22px;
-
-      box-shadow:
-        0 30px 80px rgba(0,0,0,0.4);
-
-      overflow: hidden;
-    }
-
-
-
-    .monitor-card::before {
-      content: "";
-
-      position: absolute;
-
-      width: 260px;
-      height: 260px;
-
-      top: -100px;
-      right: -100px;
-
-      background: rgba(56, 192, 168, 0.06);
-
-      border-radius: 50%;
-
-      filter: blur(30px);
-    }
-
-
-
-    /* 모니터 헤더 */
-
-    .monitor-header {
-      display: flex;
-
-      align-items: center;
-      justify-content: space-between;
-
-      margin-bottom: 18px;
-    }
-
-    .case-info {
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 4px;
-    }
-
-    .case-label {
-      color: #65747b;
-
-      font-size: 10px;
-      font-weight: 800;
-
-      letter-spacing: 1.5px;
-    }
-
-    .case-title {
-      font-size: 15px;
-
-      font-weight: 800;
-    }
-
-    .recording {
-      display: flex;
-
-      align-items: center;
-
-      gap: 7px;
-
-      color: #55d7c1;
-
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .record-dot {
-      width: 7px;
-      height: 7px;
-
-      border-radius: 50%;
-
-      background: #42d4bc;
-
-      box-shadow:
-        0 0 12px rgba(66, 212, 188, 0.9);
-
-      animation:
-        recordBlink
-        1.3s infinite;
-    }
-
-    @keyframes recordBlink {
-      50% {
-        opacity: 0.25;
-      }
-    }
-
-
-
-    /* ========================================
-       심박수 화면
-    ======================================== */
-
-    .heart-monitor {
-      position: relative;
-
-      height: 250px;
-
-      overflow: hidden;
-
-      border-radius: 15px;
-
-      background: #080d11;
-
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-
-
-    /* 모니터 격자 */
-
-    .heart-monitor::before {
-      content: "";
-
-      position: absolute;
-
-      inset: 0;
-
-      background-image:
-        linear-gradient(
-          rgba(66,212,188,0.07) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(66,212,188,0.07) 1px,
-          transparent 1px
-        );
-
-      background-size: 25px 25px;
-    }
-
-
-
-    /* 심박수 숫자 */
-
-    .bpm-panel {
-      position: absolute;
-
-      top: 18px;
-      left: 18px;
-
-      z-index: 10;
-    }
-
-    .bpm-label {
-      color: #58716c;
-
-      font-size: 9px;
-
-      letter-spacing: 1.5px;
-
-      margin-bottom: 3px;
-    }
-
-    .bpm-value {
-      display: flex;
-
-      align-items: flex-end;
-
-      gap: 6px;
-    }
-
-    .bpm-number {
-      color: #43d4bb;
-
-      font-size: 38px;
-
-      line-height: 1;
-
-      font-weight: 800;
-
-      text-shadow:
-        0 0 20px rgba(67,212,187,0.25);
-    }
-
-    .bpm-unit {
-      padding-bottom: 4px;
-
-      color: #54716c;
-
-      font-size: 10px;
-    }
-
-
-
-    /* ========================================
-       심전도 SVG
-    ======================================== */
-
-    .ecg-svg {
-      position: absolute;
-
-      left: 0;
-      bottom: 25px;
-
-      width: 200%;
-      height: 140px;
-
-      animation:
-        ecgMove
-        5s linear infinite;
-    }
-
-    .ecg-line {
-      fill: none;
-
-      stroke: #42d4bc;
-
-      stroke-width: 2.2;
-
-      stroke-linecap: round;
-
-      stroke-linejoin: round;
-
-      filter:
-        drop-shadow(
-          0 0 5px
-          rgba(66,212,188,0.6)
-        );
-    }
-
-    @keyframes ecgMove {
-
-      from {
-        transform: translateX(0);
-      }
-
-      to {
-        transform: translateX(-50%);
-      }
-
-    }
-
-
-
-    /* ========================================
-       사건 수치
-    ======================================== */
-
-    .data-row {
-      display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 10px;
-
-      margin-top: 12px;
-    }
-
-    .data-card {
-      padding: 13px;
-
-      border-radius: 11px;
-
-      background: rgba(255,255,255,0.035);
-
-      border: 1px solid rgba(255,255,255,0.055);
-    }
-
-    .data-name {
-      margin-bottom: 7px;
-
-      color: #6d7b82;
-
-      font-size: 10px;
-    }
-
-    .data-value {
-      color: #e8eeee;
-
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .data-value.green {
-      color: #49d0b9;
-    }
-
-
-
-    /* ========================================
-       AI 분석창
-    ======================================== */
-
-    .ai-analysis {
-      position: relative;
-
-      margin-top: 12px;
-
-      padding: 15px;
-
-      border-radius: 12px;
-
-      background: rgba(57,190,168,0.06);
-
-      border: 1px solid rgba(57,190,168,0.14);
-    }
-
-    .ai-analysis-title {
-      display: flex;
-
-      align-items: center;
-
-      gap: 8px;
-
-      margin-bottom: 7px;
-
-      color: #55d2bd;
-
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .ai-analysis-text {
-      color: #8e9ba1;
-
-      font-size: 11px;
-
-      line-height: 1.65;
-    }
-
-
-
-    /* ========================================
-       오른쪽 작은 사건 카드
-    ======================================== */
-
-    .floating-clue {
-      position: absolute;
-
-      top: 110px;
-      right: -30px;
-
-      width: 185px;
-
-      padding: 14px;
-
-      border-radius: 13px;
-
-      background: #182229;
-
-      border: 1px solid rgba(255,255,255,0.09);
-
-      box-shadow:
-        0 15px 40px rgba(0,0,0,0.4);
-    }
-
-    .clue-label {
-      margin-bottom: 5px;
-
-      color: #6e7d83;
-
-      font-size: 9px;
-      font-weight: 800;
-    }
-
-    .clue-title {
-      margin-bottom: 7px;
-
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .clue-text {
-      color: #8c999f;
-
-      font-size: 10px;
-
-      line-height: 1.55;
-    }
-
-
-
-    /* ========================================
-       로그인 모달
-    ======================================== */
-
-    .login-overlay {
-      position: fixed;
-
-      inset: 0;
-
-      display: none;
-
-      align-items: center;
-      justify-content: center;
-
-      padding: 20px;
-
-      background: rgba(0,0,0,0.7);
-
-      backdrop-filter: blur(10px);
-
-      z-index: 3000;
-    }
-
-    .login-overlay.show {
-      display: flex;
-    }
-
-
-
-    .login-modal {
-      position: relative;
-
-      width: 100%;
-      max-width: 420px;
-
-      padding: 37px;
-
-      border-radius: 20px;
-
-      background: #121a20;
-
-      border: 1px solid rgba(255,255,255,0.1);
-
-      text-align: center;
-
-      box-shadow:
-        0 30px 90px rgba(0,0,0,0.55);
-    }
-
-
-
-    .close-button {
-      position: absolute;
-
-      top: 16px;
-      right: 18px;
-
-      border: none;
-
-      background: none;
-
-      color: #7e8a90;
-
-      font-size: 25px;
-
-      cursor: pointer;
-    }
-
-
-
-    .login-icon {
-      width: 65px;
-      height: 65px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      margin: 0 auto 19px;
-
-      border-radius: 18px;
-
-      background: rgba(57,190,168,0.1);
-
-      border: 1px solid rgba(57,190,168,0.2);
-
-      color: #4dd0ba;
-
-      font-size: 27px;
-    }
-
-
-
-    .login-modal h2 {
-      margin-bottom: 10px;
-
-      font-size: 23px;
-    }
-
-
-
-    .login-modal p {
-      margin-bottom: 25px;
-
-      color: #839198;
-
-      font-size: 13px;
-
-      line-height: 1.7;
-    }
-
-
-
-    .google-modal-button {
-      width: 100%;
-      height: 52px;
-
-      display: flex;
-
-      align-items: center;
-      justify-content: center;
-
-      gap: 10px;
-
-      border: 1px solid rgba(255,255,255,0.13);
-
-      border-radius: 10px;
-
-      background: #ffffff;
-
-      color: #202124;
-
-      font-size: 14px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .google-modal-button:hover {
-      background: #f3f5f6;
-    }
-
-
-
-    .login-error {
-      display: none;
-
-      margin-top: 14px;
-
-      padding: 10px;
-
-      border-radius: 8px;
-
-      background: rgba(210,70,70,0.12);
-
-      color: #ff9e9e;
-
-      font-size: 11px;
-    }
-
-
-
-    .login-small {
-      margin-top: 17px !important;
-      margin-bottom: 0 !important;
-
-      color: #536168 !important;
-
-      font-size: 10px !important;
-    }
-
-
-
-    /* ========================================
-       반응형
-    ======================================== */
-
-    @media(max-width: 1000px) {
-
-      nav {
-        display: none;
-      }
-
-      .hero {
-        grid-template-columns: 1fr;
-
-        text-align: center;
-
-        padding-top: 130px;
-      }
-
-      .hero-left {
-        margin: auto;
-      }
-
-      .description {
-        margin: auto;
-      }
-
-      .hero-buttons,
-      .features {
-        justify-content: center;
-      }
-
-      .monitor-card {
-        width: 100%;
-        max-width: 650px;
-
-        margin: auto;
-      }
-
-      .floating-clue {
-        right: 15px;
-      }
-
-    }
-
-
-
-    @media(max-width: 620px) {
-
-      header {
-        padding: 0 5%;
-      }
-
-      .logo {
-        font-size: 15px;
-      }
-
-      .google-login .login-text {
-        display: none;
-      }
-
-      h1 {
-        letter-spacing: -2px;
-      }
-
-      .description {
-        font-size: 15px;
-      }
-
-      .features {
-        gap: 20px;
-      }
-
-      .heart-monitor {
-        height: 220px;
-      }
-
-      .floating-clue {
-        display: none;
-      }
-
-      .data-row {
-        grid-template-columns: 1fr;
-      }
-
-      .login-modal {
-        padding: 34px 22px;
-      }
-
-    }
-
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>심박 추적 - AI 과학 추리게임</title>
+
+<style>
+/* ===== 기본 ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Pretendard,"Noto Sans KR",Arial,sans-serif;background:#0b1015;color:#f4f7f8;overflow-x:hidden}
+button{font-family:inherit}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;
+ background:radial-gradient(circle at 80% 20%,rgba(45,178,160,.10),transparent 32%),radial-gradient(circle at 15% 80%,rgba(60,100,140,.10),transparent 35%)}
+
+/* ===== 헤더 ===== */
+header{position:fixed;top:0;left:0;width:100%;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;
+ background:rgba(11,16,21,.88);backdrop-filter:blur(15px);border-bottom:1px solid rgba(255,255,255,.08);z-index:1000}
+.logo{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:800;letter-spacing:-.5px;cursor:pointer}
+.logo-mark{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(52,199,176,.12);border:1px solid rgba(52,199,176,.25);color:#45d5bd;font-size:20px}
+.header-right{display:flex;align-items:center;gap:30px}
+nav{display:flex;gap:30px}
+nav a{color:#aeb8be;text-decoration:none;font-size:14px;font-weight:600;transition:.2s}
+nav a:hover{color:#fff}
+.google-login{min-height:43px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;background:rgba(255,255,255,.05);color:#f2f5f6;border:1px solid rgba(255,255,255,.14);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.google-login:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.google-symbol{width:24px;height:24px;display:flex;justify-content:center;align-items:center;border-radius:50%;background:#fff;color:#4285f4;font-size:14px;font-weight:900}
+.profile-image{width:28px;height:28px;border-radius:50%;object-fit:cover}
+
+/* ===== 메인 ===== */
+.hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:75px;padding:145px 7% 80px}
+.grid-bg{position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+ background-size:45px 45px;mask-image:linear-gradient(to bottom,transparent,black 20%,black 75%,transparent)}
+.hero-left{max-width:670px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;margin-bottom:24px;border-radius:30px;background:rgba(53,199,177,.1);border:1px solid rgba(53,199,177,.2);color:#56d8c3;font-size:12px;font-weight:800;letter-spacing:.5px}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:#43d2bb;box-shadow:0 0 10px rgba(67,210,187,.8)}
+h1{font-size:clamp(48px,5vw,76px);line-height:1.07;letter-spacing:-4px;margin-bottom:25px}
+h1 span{color:#46d0b9}
+.description{max-width:600px;color:#9ba8af;font-size:17px;line-height:1.9;word-break:keep-all}
+.hero-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:35px}
+.start-button{padding:15px 25px;border:none;border-radius:10px;background:#39bea8;color:#07110f;font-size:14px;font-weight:800;cursor:pointer;transition:.25s;box-shadow:0 8px 30px rgba(57,190,168,.15)}
+.start-button:hover{transform:translateY(-2px);background:#4bd1b9}
+.start-button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.secondary-button{padding:15px 23px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:rgba(255,255,255,.04);color:#e0e6e8;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.secondary-button:hover{background:rgba(255,255,255,.08)}
+.sm{padding:10px 16px !important;font-size:13px !important}
+.features{display:flex;gap:40px;margin-top:48px}
+.feature-title{margin-bottom:4px;color:#e7eeee;font-size:16px;font-weight:800}
+.feature-text{color:#728087;font-size:12px}
+
+.monitor-card{position:relative;background:linear-gradient(145deg,rgba(21,30,38,.98),rgba(12,18,23,.98));border:1px solid rgba(255,255,255,.09);border-radius:23px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden}
+.monitor-card::before{content:"";position:absolute;width:260px;height:260px;top:-100px;right:-100px;background:rgba(56,192,168,.06);border-radius:50%;filter:blur(30px)}
+.monitor-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.case-info{display:flex;flex-direction:column;gap:4px}
+.case-label{color:#65747b;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.case-title{font-size:15px;font-weight:800}
+.recording{display:flex;align-items:center;gap:7px;color:#55d7c1;font-size:10px;font-weight:800}
+.record-dot{width:7px;height:7px;border-radius:50%;background:#42d4bc;box-shadow:0 0 12px rgba(66,212,188,.9);animation:recordBlink 1.3s infinite}
+@keyframes recordBlink{50%{opacity:.25}}
+.heart-monitor{position:relative;height:250px;overflow:hidden;border-radius:15px;background:#080d11;border:1px solid rgba(255,255,255,.06)}
+.heart-monitor::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(66,212,188,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(66,212,188,.07) 1px,transparent 1px);background-size:25px 25px}
+.bpm-panel{position:absolute;top:18px;left:18px;z-index:10}
+.bpm-label{color:#58716c;font-size:9px;letter-spacing:1.5px;margin-bottom:3px}
+.bpm-value{display:flex;align-items:flex-end;gap:6px}
+.bpm-number{color:#43d4bb;font-size:38px;line-height:1;font-weight:800;text-shadow:0 0 20px rgba(67,212,187,.25)}
+.bpm-unit{padding-bottom:4px;color:#54716c;font-size:10px}
+.ecg-svg{position:absolute;left:0;bottom:25px;width:200%;height:140px;animation:ecgMove 5s linear infinite}
+.ecg-line{fill:none;stroke:#42d4bc;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(66,212,188,.6))}
+@keyframes ecgMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.data-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.data-card{padding:13px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.055)}
+.data-name{margin-bottom:7px;color:#6d7b82;font-size:10px}
+.data-value{color:#e8eeee;font-size:16px;font-weight:800}
+.data-value.green{color:#49d0b9}
+.ai-analysis{position:relative;margin-top:12px;padding:15px;border-radius:12px;background:rgba(57,190,168,.06);border:1px solid rgba(57,190,168,.14)}
+.ai-analysis-title{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#55d2bd;font-size:11px;font-weight:800}
+.ai-analysis-text{color:#8e9ba1;font-size:11px;line-height:1.65}
+.floating-clue{position:absolute;top:110px;right:-30px;width:185px;padding:14px;border-radius:13px;background:#182229;border:1px solid rgba(255,255,255,.09);box-shadow:0 15px 40px rgba(0,0,0,.4)}
+.clue-label{margin-bottom:5px;color:#6e7d83;font-size:9px;font-weight:800}
+.clue-title{margin-bottom:7px;font-size:12px;font-weight:800}
+.clue-text{color:#8c999f;font-size:10px;line-height:1.55}
+
+/* ===== 모달 ===== */
+.login-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);z-index:3000;overflow-y:auto}
+.login-overlay.show{display:flex}
+.login-modal{position:relative;width:100%;max-width:420px;padding:37px;border-radius:20px;background:#121a20;border:1px solid rgba(255,255,255,.1);text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.55);margin:auto}
+.login-modal.wide{max-width:640px;text-align:left;padding:32px}
+.close-button{position:absolute;top:16px;right:18px;border:none;background:none;color:#7e8a90;font-size:25px;cursor:pointer}
+.login-icon{width:65px;height:65px;display:flex;align-items:center;justify-content:center;margin:0 auto 19px;border-radius:18px;background:rgba(57,190,168,.1);border:1px solid rgba(57,190,168,.2);color:#4dd0ba;font-size:27px}
+.login-modal h2{margin-bottom:10px;font-size:23px}
+.login-modal p{margin-bottom:25px;color:#839198;font-size:13px;line-height:1.7}
+.google-modal-button{width:100%;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(255,255,255,.13);border-radius:10px;background:#fff;color:#202124;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.google-modal-button:hover{background:#f3f5f6}
+.login-error{display:none;margin-top:14px;padding:10px;border-radius:8px;background:rgba(210,70,70,.12);color:#ff9e9e;font-size:11px}
+.login-small{margin-top:17px !important;margin-bottom:0 !important;color:#536168 !important;font-size:10px !important}
+
+/* ===== 게임 화면 ===== */
+.game{display:none;min-height:100vh;padding:96px 3% 50px;max-width:1500px;margin:0 auto}
+.game.show{display:block}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:16px 20px;border-radius:16px;background:rgba(18,26,32,.9);border:1px solid rgba(255,255,255,.08);margin-bottom:16px}
+.g-title{font-size:18px;font-weight:800;margin-top:4px}
+.ap-wrap{display:flex;align-items:center;gap:12px;font-size:12px;color:#8e9ba1}
+.ap-bar{display:flex;gap:4px}
+.ap-pip{width:10px;height:22px;border-radius:3px;background:#39bea8;box-shadow:0 0 8px rgba(57,190,168,.4);transition:.3s}
+.ap-pip.off{background:#1d2830;box-shadow:none}
+.ap-wrap b{color:#55d7c1;font-size:15px;min-width:42px}
+.g-actions{display:flex;gap:10px}
+.g-grid{display:grid;grid-template-columns:250px minmax(0,1fr) 360px;gap:16px;align-items:start}
+.panel{background:rgba(18,26,32,.9);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:16px}
+.panel h3{font-size:12px;color:#65747b;letter-spacing:1.5px;font-weight:800;margin-bottom:12px}
+
+.s-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);color:inherit;cursor:pointer;text-align:left;transition:.2s}
+.s-card:hover{background:rgba(255,255,255,.06)}
+.s-card.active{border-color:rgba(57,190,168,.6);background:rgba(57,190,168,.08)}
+.s-avatar{width:42px;height:42px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:rgba(57,190,168,.14);color:#55d7c1;border:1px solid rgba(57,190,168,.3)}
+.s-name{font-weight:800;font-size:14px}
+.s-role{font-size:11px;color:#728087;margin-top:2px}
+.s-meta{font-size:11px;color:#8e9ba1;margin-top:5px}
+.s-meta .up{color:#f0b94a;font-weight:700}
+.s-meta .big{color:#ff7b7b;font-weight:700}
+
+.iv-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.iv-head .nm{font-size:18px;font-weight:800}
+.iv-head .rl{font-size:12px;color:#728087;margin-top:3px}
+.iv-base{font-size:12px;color:#8e9ba1;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.ecg-box{position:relative;height:200px;border-radius:14px;overflow:hidden;background:#080d11;border:1px solid rgba(255,255,255,.06)}
+.ecg-box::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(66,212,188,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(66,212,188,.07) 1px,transparent 1px);background-size:25px 25px}
+.ecg-box canvas{position:absolute;inset:0;width:100%;height:100%}
+.ecg-hud{position:absolute;top:12px;left:16px;z-index:2}
+.ecg-hud .lb{font-size:9px;letter-spacing:1.5px;color:#58716c}
+.ecg-hud .nb{font-size:38px;font-weight:800;line-height:1.05;color:#43d4bb;transition:color .3s}
+.ecg-hud .nb small{font-size:11px;color:#54716c;font-weight:600;margin-left:4px}
+.ecg-chip{position:absolute;top:14px;right:16px;z-index:2;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;background:rgba(66,212,188,.1);color:#55d7c1;border:1px solid rgba(66,212,188,.25);transition:.3s}
+.ecg-chip.up{background:rgba(240,185,74,.1);color:#f0b94a;border-color:rgba(240,185,74,.3)}
+.ecg-chip.big{background:rgba(255,107,107,.1);color:#ff7b7b;border-color:rgba(255,107,107,.3)}
+.ai-box{margin-top:12px;padding:14px 15px;border-radius:12px;background:rgba(57,190,168,.06);border:1px solid rgba(57,190,168,.14);min-height:70px}
+.ai-box .t{font-size:11px;font-weight:800;color:#55d2bd;margin-bottom:6px}
+.ai-box .x{font-size:12.5px;color:#9aa8ae;line-height:1.7;word-break:keep-all}
+.log{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px}
+.bub{max-width:88%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;word-break:keep-all;animation:fadeUp .35s}
+.bub.q{align-self:flex-end;background:rgba(57,190,168,.14);border:1px solid rgba(57,190,168,.25);color:#d9f5ef}
+.bub.a{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.bub .d{display:block;margin-top:6px;font-size:11px;color:#728087}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qs{margin-top:14px;display:grid;gap:8px}
+.qbtn{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e0e6e8;font-size:13px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;gap:10px;transition:.2s}
+.qbtn:hover:not(:disabled){background:rgba(57,190,168,.1);border-color:rgba(57,190,168,.4)}
+.qbtn:disabled{opacity:.4;cursor:not-allowed}
+.qbtn .c{color:#55d7c1;font-weight:800;font-size:12px;white-space:nowrap}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{flex:1;padding:9px 4px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:transparent;color:#8e9ba1;font-size:12px;font-weight:700;cursor:pointer}
+.tab.active{background:rgba(57,190,168,.12);color:#55d7c1;border-color:rgba(57,190,168,.3)}
+.tab-body{max-height:640px;overflow-y:auto;padding-right:4px}
+.ev{padding:12px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.ev .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ev .tt{font-size:13px;font-weight:800}
+.ev .bd{margin-top:8px;font-size:12.5px;line-height:1.65;color:#a4b0b6;word-break:keep-all}
+.ev .open{padding:6px 11px;border-radius:8px;border:1px solid rgba(57,190,168,.4);background:rgba(57,190,168,.1);color:#55d7c1;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.ev .open:disabled{opacity:.35;cursor:not-allowed}
+.ev.opened{border-color:rgba(57,190,168,.25)}
+.empty{font-size:12px;color:#65747b;padding:16px 4px;line-height:1.7}
+.sci{padding:12px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.sci.lock{opacity:.45}
+.sci .tt{font-size:13px;font-weight:800;color:#55d7c1;margin-bottom:6px}
+.sci .bd{font-size:12.5px;line-height:1.7;color:#a4b0b6;word-break:keep-all}
+.tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;font-weight:800;background:rgba(240,185,74,.12);color:#f0b94a}
+
+/* 추리 제출 */
+.pick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}
+.pick{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e0e6e8;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.pick.on{border-color:#39bea8;background:rgba(57,190,168,.14)}
+.sec-t{font-size:12px;color:#65747b;letter-spacing:1px;font-weight:800;margin:18px 0 8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:6px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;font-size:12.5px;line-height:1.55;color:#b4bec3}
+.chk.on{border-color:#39bea8;background:rgba(57,190,168,.1)}
+.chk input{margin-top:3px;accent-color:#39bea8}
+.chk b{color:#e8eeee;display:block;font-size:13px}
+.modal-scroll{max-height:62vh;overflow-y:auto;padding-right:6px}
+.login-modal.wide p{margin-bottom:12px}
+.rank{font-size:72px;font-weight:900;line-height:1;color:#46d0b9}
+.score-line{font-size:14px;color:#9ba8af;margin-bottom:16px}
+.fb{padding:9px 12px;border-radius:9px;margin-bottom:6px;font-size:12.5px;background:rgba(255,255,255,.04);line-height:1.55}
+.fb.g{border-left:3px solid #39bea8}.fb.m{border-left:3px solid #f0b94a}.fb.b{border-left:3px solid #ff7b7b}
+.truth{padding:14px;border-radius:12px;background:rgba(57,190,168,.07);border:1px solid rgba(57,190,168,.18);font-size:13px;line-height:1.8;color:#b9c6ca;word-break:keep-all}
+.guest-note{font-size:11px;color:#65747b;margin-top:12px;text-align:center}
+
+/* ===== 반응형 ===== */
+@media(max-width:1180px){
+ .g-grid{grid-template-columns:230px minmax(0,1fr)}
+ .side{grid-column:1/-1}
+}
+@media(max-width:1000px){
+ nav{display:none}
+ .hero{grid-template-columns:1fr;text-align:center;padding-top:130px}
+ .hero-left,.description{margin:auto}
+ .hero-buttons,.features{justify-content:center}
+ .monitor-card{width:100%;max-width:650px;margin:auto}
+ .floating-clue{right:15px}
+}
+@media(max-width:780px){
+ .g-grid{grid-template-columns:1fr}
+ #suspectList{display:flex;gap:8px;overflow-x:auto}
+ .s-card{min-width:200px;margin-bottom:0}
+ .pick-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+ header{padding:0 5%}
+ .logo{font-size:15px}
+ .google-login .login-text{display:none}
+ h1{letter-spacing:-2px}
+ .description{font-size:15px}
+ .features{gap:20px}
+ .heart-monitor{height:220px}
+ .floating-clue{display:none}
+ .data-row{grid-template-columns:1fr}
+ .login-modal{padding:34px 22px}
+ .login-modal.wide{padding:28px 18px}
+}
+</style>
 </head>
-
 
 <body>
 
-
-<!-- ========================================
-     HEADER
-======================================== -->
-
+<!-- HEADER -->
 <header>
-
-  <div class="logo">
-
-    <div class="logo-mark">
-      ♡
-    </div>
-
+  <div class="logo" onclick="goHome()">
+    <div class="logo-mark">♡</div>
     심박 추적
-
   </div>
-
-
   <div class="header-right">
-
     <nav>
-      <a href="#">홈</a>
-
-      <a
-        href="#"
-        onclick="startGame(); return false;"
-      >
-        사건 수사
-      </a>
-
-      <a href="#">
-        프로젝트 소개
-      </a>
+      <a href="#" onclick="goHome(); return false;">홈</a>
+      <a href="#" onclick="startGame(); return false;">사건 수사</a>
+      <a href="#" onclick="openAbout(); return false;">프로젝트 소개</a>
     </nav>
-
-
-
-    <button
-      class="google-login"
-      id="authButton"
-      onclick="openLogin()"
-    >
-
-      <span class="google-symbol">
-        G
-      </span>
-
-      <span class="login-text">
-        Google로 로그인
-      </span>
-
+    <button class="google-login" id="authButton" onclick="openLogin()">
+      <span class="google-symbol">G</span>
+      <span class="login-text">Google로 로그인</span>
     </button>
-
   </div>
-
 </header>
 
-
-
-<!-- ========================================
-     MAIN
-======================================== -->
-
-<main class="hero">
-
+<!-- MAIN -->
+<main class="hero" id="hero">
   <div class="grid-bg"></div>
 
-
-  <!-- 왼쪽 -->
-
   <section class="hero-left">
-
-    <div class="badge">
-
-      <div class="badge-dot"></div>
-
-      AI × 생체 데이터 × 과학 추리
-
-    </div>
-
-
-    <h1>
-
-      심장은<br>
-
-      <span>
-        무엇을 알고 있을까?
-      </span>
-
-    </h1>
-
-
+    <div class="badge"><div class="badge-dot"></div>AI × 생체 데이터 × 과학 추리</div>
+    <h1>심장은<br><span>무엇을 알고 있을까?</span></h1>
     <p class="description">
-
-      용의자의 심박수 변화와 사건 기록을 분석해
-      숨겨진 단서를 찾아내세요.
-
-      심박수 데이터와 상황별 반응을 비교하고,
-      인공지능의 분석을 참고해 사건의 진실을 추리하는
-      과학 기반 수사 게임입니다.
-
+      용의자의 심박수 변화와 사건 기록을 분석해 숨겨진 단서를 찾아내세요.
+      심박수 데이터와 상황별 반응을 비교하고, 인공지능의 분석을 참고해 사건의 진실을 추리하는 과학 기반 수사 게임입니다.
     </p>
-
-
-
     <div class="hero-buttons">
-
-      <button
-        class="start-button"
-        onclick="startGame()"
-      >
-        사건 수사 시작
-      </button>
-
-
-      <button
-        class="secondary-button"
-        id="saveLoginButton"
-        onclick="openLogin()"
-      >
-        로그인하고 수사 기록 저장
-      </button>
-
+      <button class="start-button" onclick="startGame()">사건 수사 시작</button>
+      <button class="secondary-button" id="saveLoginButton" onclick="openLogin()">로그인하고 수사 기록 저장</button>
     </div>
-
-
-
     <div class="features">
-
-      <div>
-
-        <div class="feature-title">
-          BPM
-        </div>
-
-        <div class="feature-text">
-          심박 변화 분석
-        </div>
-
-      </div>
-
-
-      <div>
-
-        <div class="feature-title">
-          AI
-        </div>
-
-        <div class="feature-text">
-          반응 패턴 분석
-        </div>
-
-      </div>
-
-
-      <div>
-
-        <div class="feature-title">
-          CASE
-        </div>
-
-        <div class="feature-text">
-          과학적 추리
-        </div>
-
-      </div>
-
+      <div><div class="feature-title">BPM</div><div class="feature-text">심박 변화 분석</div></div>
+      <div><div class="feature-title">AI</div><div class="feature-text">반응 패턴 분석</div></div>
+      <div><div class="feature-title">CASE</div><div class="feature-text">과학적 추리</div></div>
     </div>
-
   </section>
-
-
-
-  <!-- ========================================
-       오른쪽 모니터
-  ======================================== -->
 
   <section class="monitor-card">
-
-
     <div class="monitor-header">
-
       <div class="case-info">
-
-        <div class="case-label">
-          CASE FILE 001
-        </div>
-
-        <div class="case-title">
-          심박 반응 분석 기록
-        </div>
-
+        <div class="case-label">CASE FILE 001</div>
+        <div class="case-title">심박 반응 분석 기록</div>
       </div>
-
-
-      <div class="recording">
-
-        <div class="record-dot"></div>
-
-        ANALYZING
-
-      </div>
-
+      <div class="recording"><div class="record-dot"></div>ANALYZING</div>
     </div>
-
-
-
-    <!-- 심박수 -->
 
     <div class="heart-monitor">
-
       <div class="bpm-panel">
-
-        <div class="bpm-label">
-          HEART RATE
-        </div>
-
-
+        <div class="bpm-label">HEART RATE</div>
         <div class="bpm-value">
-
-          <div
-            class="bpm-number"
-            id="bpmNumber"
-          >
-            82
-          </div>
-
-          <div class="bpm-unit">
-            BPM
-          </div>
-
+          <div class="bpm-number" id="bpmNumber">82</div>
+          <div class="bpm-unit">BPM</div>
         </div>
-
       </div>
-
-
-
-      <!-- 심전도 -->
-
-      <svg
-        class="ecg-svg"
-        viewBox="0 0 1000 160"
-        preserveAspectRatio="none"
-      >
-
-        <path
-          class="ecg-line"
-          d="
-          M0 90
-          L80 90
-          L105 90
-          L120 82
-          L132 96
-          L145 20
-          L165 135
-          L185 72
-          L205 90
-          L280 90
-
-          L330 90
-          L355 90
-          L370 82
-          L382 96
-          L395 20
-          L415 135
-          L435 72
-          L455 90
-          L530 90
-
-          L580 90
-          L605 90
-          L620 82
-          L632 96
-          L645 20
-          L665 135
-          L685 72
-          L705 90
-          L780 90
-
-          L830 90
-          L855 90
-          L870 82
-          L882 96
-          L895 20
-          L915 135
-          L935 72
-          L955 90
-          L1000 90
-          "
-        />
-
+      <svg class="ecg-svg" viewBox="0 0 1000 160" preserveAspectRatio="none">
+        <path class="ecg-line" d="
+          M0 90 L80 90 L105 90 L120 82 L132 96 L145 20 L165 135 L185 72 L205 90 L280 90
+          L330 90 L355 90 L370 82 L382 96 L395 20 L415 135 L435 72 L455 90 L530 90
+          L580 90 L605 90 L620 82 L632 96 L645 20 L665 135 L685 72 L705 90 L780 90
+          L830 90 L855 90 L870 82 L882 96 L895 20 L915 135 L935 72 L955 90 L1000 90"/>
       </svg>
-
     </div>
-
-
-
-    <!-- 데이터 -->
 
     <div class="data-row">
-
-      <div class="data-card">
-
-        <div class="data-name">
-          안정 상태
-        </div>
-
-        <div class="data-value">
-          71 BPM
-        </div>
-
-      </div>
-
-
-      <div class="data-card">
-
-        <div class="data-name">
-          현재 심박
-        </div>
-
-        <div
-          class="data-value green"
-          id="currentBpm"
-        >
-          82 BPM
-        </div>
-
-      </div>
-
-
-      <div class="data-card">
-
-        <div class="data-name">
-          변화량
-        </div>
-
-        <div
-          class="data-value"
-          id="changeBpm"
-        >
-          +11
-        </div>
-
-      </div>
-
+      <div class="data-card"><div class="data-name">안정 상태</div><div class="data-value">71 BPM</div></div>
+      <div class="data-card"><div class="data-name">현재 심박</div><div class="data-value green" id="currentBpm">82 BPM</div></div>
+      <div class="data-card"><div class="data-name">변화량</div><div class="data-value" id="changeBpm">+11</div></div>
     </div>
-
-
-
-    <!-- AI 분석 -->
 
     <div class="ai-analysis">
-
-      <div class="ai-analysis-title">
-        ◈ AI 반응 분석
-      </div>
-
+      <div class="ai-analysis-title">◈ AI 반응 분석</div>
       <div class="ai-analysis-text">
-
-        특정 질문 이후 심박수가 평상시보다 상승했습니다.
-        단, 심박 변화만으로 진술의 진위를 판단할 수는 없습니다.
-        다른 사건 자료와 함께 분석하세요.
-
+        특정 질문 이후 심박수가 평상시보다 상승했습니다. 단, 심박 변화만으로 진술의 진위를 판단할 수는 없습니다. 다른 사건 자료와 함께 분석하세요.
       </div>
-
     </div>
-
-
-
-    <!-- 단서 카드 -->
 
     <div class="floating-clue">
-
-      <div class="clue-label">
-        NEW EVIDENCE
-      </div>
-
-      <div class="clue-title">
-        질문 반응 기록
-      </div>
-
-      <div class="clue-text">
-        사건 발생 시각에 대한 질문 직후
-        심박 변화가 감지되었습니다.
-      </div>
-
+      <div class="clue-label">NEW EVIDENCE</div>
+      <div class="clue-title">질문 반응 기록</div>
+      <div class="clue-text">사건 발생 시각에 대한 질문 직후 심박 변화가 감지되었습니다.</div>
     </div>
-
-
   </section>
-
 </main>
 
-
-
-<!-- ========================================
-     로그인 팝업
-======================================== -->
-
-<div
-  class="login-overlay"
-  id="loginOverlay"
->
-
-  <div class="login-modal">
-
-
-    <button
-      class="close-button"
-      onclick="closeLogin()"
-    >
-      ×
-    </button>
-
-
-
-    <div class="login-icon">
-      ♡
+<!-- ===== GAME ===== -->
+<section class="game" id="game">
+  <div class="g-top">
+    <div>
+      <div class="case-label">CASE FILE 001</div>
+      <div class="g-title">냉동고 속에서 사라진 HX-7</div>
     </div>
-
-
-
-    <h2>
-      수사 기록 로그인
-    </h2>
-
-
-
-    <p>
-
-      Google 계정으로 로그인하면
-      사건 진행 상황과 분석 기록을
-      계정별로 저장할 수 있습니다.
-
-    </p>
-
-
-
-    <button
-      class="google-modal-button"
-      id="googleLoginButton"
-      onclick="googleLogin()"
-    >
-
-      <span class="google-symbol">
-        G
-      </span>
-
-      Google 계정으로 계속하기
-
-    </button>
-
-
-
-    <div
-      class="login-error"
-      id="loginError"
-    ></div>
-
-
-
-    <p class="login-small">
-      Firebase Authentication을 이용합니다.
-    </p>
-
+    <div class="ap-wrap">수사 포인트 <div class="ap-bar" id="apBar"></div><b id="apText"></b></div>
+    <div class="g-actions">
+      <button class="secondary-button sm" onclick="openBrief()">사건 개요</button>
+      <button class="start-button sm" onclick="openAccuse()">최종 추리 제출</button>
+    </div>
   </div>
 
+  <div class="g-grid">
+    <aside class="panel">
+      <h3>용의자</h3>
+      <div id="suspectList"></div>
+    </aside>
+
+    <section class="panel">
+      <div class="iv-head">
+        <div><div class="nm" id="ivName"></div><div class="rl" id="ivRole"></div></div>
+        <div class="iv-base" id="ivBase"></div>
+      </div>
+
+      <div class="ecg-box">
+        <div class="ecg-hud"><div class="lb">HEART RATE</div><div class="nb" id="bigBpm">--<small>BPM</small></div></div>
+        <div class="ecg-chip" id="chip">안정</div>
+        <canvas id="ecg"></canvas>
+      </div>
+
+      <div class="ai-box">
+        <div class="t">◈ AI 반응 분석</div>
+        <div class="x" id="aiText">질문을 선택하면 용의자의 심박 반응과 AI 분석이 표시됩니다. AI는 반응을 설명할 뿐, 범인을 알려주지 않습니다.</div>
+      </div>
+
+      <div class="log" id="log"></div>
+      <div class="qs" id="qs"></div>
+    </section>
+
+    <aside class="panel side">
+      <div class="tabs">
+        <button class="tab active" data-tab="ev" onclick="setTab('ev')">증거실</button>
+        <button class="tab" data-tab="notes" onclick="setTab('notes')">수사 노트</button>
+        <button class="tab" data-tab="sci" onclick="setTab('sci')">과학 노트</button>
+      </div>
+      <div class="tab-body" id="tabBody"></div>
+    </aside>
+  </div>
+  <div class="guest-note" id="guestNote"></div>
+</section>
+
+<!-- 로그인 팝업 -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-modal">
+    <button class="close-button" onclick="closeLogin()">×</button>
+    <div class="login-icon">♡</div>
+    <h2>수사 기록 로그인</h2>
+    <p>Google 계정으로 로그인하면 사건 진행 상황과 분석 기록을 계정별로 저장할 수 있습니다.</p>
+    <button class="google-modal-button" id="googleLoginButton" onclick="googleLogin()">
+      <span class="google-symbol">G</span>
+      Google 계정으로 계속하기
+    </button>
+    <div class="login-error" id="loginError"></div>
+    <p class="login-small">Firebase Authentication을 이용합니다.</p>
+  </div>
 </div>
 
-
-
-<!-- ========================================
-     FIREBASE
-======================================== -->
-
-<script type="module">
-
-
-  /* Firebase 불러오기 */
-
-  import {
-    initializeApp
-  }
-  from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-
-
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    signOut,
-    onAuthStateChanged
-  }
-  from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
-
-
-
-  /* ========================================
-     Firebase 설정
-  ======================================== */
-
-  const firebaseConfig = {
-
-    apiKey:
-      "AIzaSyBqzFs-U2JIckNvQHYDXJCuaz4yEuwlQpg",
-
-    authDomain:
-      "sceince-education-game2.firebaseapp.com",
-
-    projectId:
-      "sceince-education-game2",
-
-    storageBucket:
-      "sceince-education-game2.firebasestorage.app",
-
-    messagingSenderId:
-      "978807492671",
-
-    appId:
-      "1:978807492671:web:8dd26b9fa1b5fbb2a5288a",
-
-    measurementId:
-      "G-CRXKR21KW0"
-
-  };
-
-
-
-  /* Firebase 시작 */
-
-  const app =
-    initializeApp(firebaseConfig);
-
-
-  const auth =
-    getAuth(app);
-
-
-  const provider =
-    new GoogleAuthProvider();
-
-
-  let currentUser =
-    null;
-
-
-
-  provider.setCustomParameters({
-
-    prompt:
-      "select_account"
-
-  });
-
-
-
-  /* ========================================
-     로그인 모달
-  ======================================== */
-
-  window.openLogin =
-    function () {
-
-      document
-        .getElementById(
-          "loginOverlay"
-        )
-        .classList
-        .add("show");
-
-    };
-
-
-
-  window.closeLogin =
-    function () {
-
-      document
-        .getElementById(
-          "loginOverlay"
-        )
-        .classList
-        .remove("show");
-
-
-      hideLoginError();
-
-    };
-
-
-
-  /* ========================================
-     오류
-  ======================================== */
-
-  function showLoginError(message) {
-
-    const box =
-      document.getElementById(
-        "loginError"
-      );
-
-
-    box.textContent =
-      message;
-
-
-    box.style.display =
-      "block";
-
-  }
-
-
-
-  function hideLoginError() {
-
-    const box =
-      document.getElementById(
-        "loginError"
-      );
-
-
-    box.style.display =
-      "none";
-
-  }
-
-
-
-  /* ========================================
-     Google 로그인
-  ======================================== */
-
-  window.googleLogin =
-    async function () {
-
-      hideLoginError();
-
-
-      const button =
-        document.getElementById(
-          "googleLoginButton"
-        );
-
-
-      button.disabled =
-        true;
-
-
-      button.textContent =
-        "로그인 중...";
-
-
-      try {
-
-        const result =
-          await signInWithPopup(
-            auth,
-            provider
-          );
-
-
-        currentUser =
-          result.user;
-
-
-        closeLogin();
-
-      }
-
-
-      catch (error) {
-
-        console.error(
-          "Firebase 로그인 오류:",
-          error
-        );
-
-
-        if (
-          error.code ===
-          "auth/popup-closed-by-user"
-        ) {
-
-          showLoginError(
-            "Google 로그인 창이 닫혔습니다."
-          );
-
-        }
-
-
-        else if (
-          error.code ===
-          "auth/popup-blocked"
-        ) {
-
-          showLoginError(
-            "브라우저가 로그인 팝업을 차단했습니다."
-          );
-
-        }
-
-
-        else if (
-          error.code ===
-          "auth/unauthorized-domain"
-        ) {
-
-          showLoginError(
-            "현재 GitHub Pages 주소가 Firebase 승인된 도메인에 등록되어 있지 않습니다."
-          );
-
-        }
-
-
-        else {
-
-          showLoginError(
-            "로그인 중 오류가 발생했습니다."
-          );
-
-        }
-
-      }
-
-
-      finally {
-
-        button.disabled =
-          false;
-
-
-        button.innerHTML = `
-
-          <span class="google-symbol">
-            G
-          </span>
-
-          Google 계정으로 계속하기
-
-        `;
-
-      }
-
-    };
-
-
-
-  /* ========================================
-     로그아웃
-  ======================================== */
-
-  window.googleLogout =
-    async function () {
-
-      try {
-
-        await signOut(auth);
-
-      }
-
-      catch (error) {
-
-        console.error(
-          error
-        );
-
-      }
-
-    };
-
-
-
-  /* ========================================
-     로그인 상태 감지
-  ======================================== */
-
-  onAuthStateChanged(
-    auth,
-
-    function (user) {
-
-      currentUser =
-        user;
-
-
-      const authButton =
-        document.getElementById(
-          "authButton"
-        );
-
-
-      const saveButton =
-        document.getElementById(
-          "saveLoginButton"
-        );
-
-
-
-      /* 로그인 상태 */
-
-      if (user) {
-
-        authButton.innerHTML =
-          "";
-
-
-        if (user.photoURL) {
-
-          const image =
-            document.createElement(
-              "img"
-            );
-
-
-          image.src =
-            user.photoURL;
-
-
-          image.alt =
-            "프로필";
-
-
-          image.className =
-            "profile-image";
-
-
-          authButton.appendChild(
-            image
-          );
-
-        }
-
-
-
-        const userName =
-          document.createElement(
-            "span"
-          );
-
-
-        userName.className =
-          "login-text";
-
-
-        userName.textContent =
-          user.displayName ||
-          "사용자";
-
-
-        authButton.appendChild(
-          userName
-        );
-
-
-
-        authButton.onclick =
-          function () {
-
-            const logout =
-              confirm(
-                `${user.displayName || "사용자"}님으로 로그인되어 있습니다.\n로그아웃하시겠습니까?`
-              );
-
-
-            if (logout) {
-
-              googleLogout();
-
-            }
-
-          };
-
-
-
-        saveButton.textContent =
-          "수사 기록 저장 준비 완료";
-
-
-        saveButton.onclick =
-          function () {
-
-            alert(
-              `${user.displayName || "사용자"}님의 계정으로 수사 기록을 저장할 수 있습니다.`
-            );
-
-          };
-
-      }
-
-
-
-      /* 로그아웃 상태 */
-
-      else {
-
-        authButton.innerHTML =
-          "";
-
-
-        const google =
-          document.createElement(
-            "span"
-          );
-
-
-        google.className =
-          "google-symbol";
-
-
-        google.textContent =
-          "G";
-
-
-        const text =
-          document.createElement(
-            "span"
-          );
-
-
-        text.className =
-          "login-text";
-
-
-        text.textContent =
-          "Google로 로그인";
-
-
-        authButton.append(
-          google,
-          text
-        );
-
-
-        authButton.onclick =
-          openLogin;
-
-
-        saveButton.textContent =
-          "로그인하고 수사 기록 저장";
-
-
-        saveButton.onclick =
-          openLogin;
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ========================================
-     로그인 팝업 바깥 누르면 닫기
-  ======================================== */
-
-  const overlay =
-    document.getElementById(
-      "loginOverlay"
-    );
-
-
-  overlay.addEventListener(
-    "click",
-
-    function (event) {
-
-      if (
-        event.target ===
-        overlay
-      ) {
-
-        closeLogin();
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ESC */
-
-  document.addEventListener(
-    "keydown",
-
-    function (event) {
-
-      if (
-        event.key ===
-        "Escape"
-      ) {
-
-        closeLogin();
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ========================================
-     게임 시작
-  ======================================== */
-
-  window.startGame =
-    function () {
-
-      if (!currentUser) {
-
-        const loginFirst =
-          confirm(
-            "로그인하면 사건 진행 상황을 저장할 수 있습니다.\n먼저 로그인하시겠습니까?"
-          );
-
-
-        if (loginFirst) {
-
-          openLogin();
-
-          return;
-
-        }
-
-      }
-
-
-      alert(
-        "현재 메인 화면까지 제작되었습니다.\n다음 단계에서 실제 추리게임 화면을 연결하면 됩니다."
-      );
-
-    };
-
-
-
-  /* ========================================
-     심박수 숫자 움직이기
-  ======================================== */
-
-  const bpmNumber =
-    document.getElementById(
-      "bpmNumber"
-    );
-
-
-  const currentBpm =
-    document.getElementById(
-      "currentBpm"
-    );
-
-
-  const changeBpm =
-    document.getElementById(
-      "changeBpm"
-    );
-
-
-  setInterval(
-    function () {
-
-      const bpm =
-        Math.floor(
-          Math.random() * 7
-        ) + 79;
-
-
-      bpmNumber.textContent =
-        bpm;
-
-
-      currentBpm.textContent =
-        bpm + " BPM";
-
-
-      const difference =
-        bpm - 71;
-
-
-      changeBpm.textContent =
-        difference >= 0
-        ? "+" + difference
-        : difference;
-
-    },
-
-    1800
-  );
-
-
-</script>
-
-
-</body>
-</html><!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>심박 추적 - AI 과학 추리게임</title>
-
-  <style>
-
-    /* ========================================
-       기본 설정
-    ======================================== */
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family:
-        Pretendard,
-        "Noto Sans KR",
-        Arial,
-        sans-serif;
-
-      background: #0b1015;
-      color: #f4f7f8;
-
-      overflow-x: hidden;
-    }
-
-    button {
-      font-family: inherit;
-    }
-
-
-
-    /* ========================================
-       배경
-    ======================================== */
-
-    body::before {
-      content: "";
-
-      position: fixed;
-      inset: 0;
-
-      pointer-events: none;
-
-      background:
-        radial-gradient(
-          circle at 80% 20%,
-          rgba(45, 178, 160, 0.10),
-          transparent 32%
-        ),
-        radial-gradient(
-          circle at 15% 80%,
-          rgba(60, 100, 140, 0.10),
-          transparent 35%
-        );
-
-      z-index: -2;
-    }
-
-
-
-    /* ========================================
-       헤더
-    ======================================== */
-
-    header {
-      position: fixed;
-
-      top: 0;
-      left: 0;
-
-      width: 100%;
-      height: 76px;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      padding: 0 7%;
-
-      background: rgba(11, 16, 21, 0.88);
-
-      backdrop-filter: blur(15px);
-
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-
-      z-index: 1000;
-    }
-
-
-
-    /* 로고 */
-
-    .logo {
-      display: flex;
-      align-items: center;
-
-      gap: 12px;
-
-      font-size: 19px;
-      font-weight: 800;
-
-      letter-spacing: -0.5px;
-    }
-
-    .logo-mark {
-      width: 40px;
-      height: 40px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      border-radius: 12px;
-
-      background: rgba(52, 199, 176, 0.12);
-
-      border: 1px solid rgba(52, 199, 176, 0.25);
-
-      color: #45d5bd;
-
-      font-size: 20px;
-    }
-
-
-
-    /* 메뉴 */
-
-    .header-right {
-      display: flex;
-      align-items: center;
-
-      gap: 30px;
-    }
-
-    nav {
-      display: flex;
-
-      gap: 30px;
-    }
-
-    nav a {
-      color: #aeb8be;
-
-      text-decoration: none;
-
-      font-size: 14px;
-      font-weight: 600;
-
-      transition: 0.2s;
-    }
-
-    nav a:hover {
-      color: #ffffff;
-    }
-
-
-
-    /* ========================================
-       Google 로그인 버튼
-    ======================================== */
-
-    .google-login {
-      min-height: 43px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 10px;
-
-      padding: 0 16px;
-
-      background: rgba(255,255,255,0.05);
-
-      color: #f2f5f6;
-
-      border: 1px solid rgba(255,255,255,0.14);
-
-      border-radius: 10px;
-
-      font-size: 13px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .google-login:hover {
-      background: rgba(255,255,255,0.1);
-
-      border-color: rgba(255,255,255,0.25);
-    }
-
-    .google-symbol {
-      width: 24px;
-      height: 24px;
-
-      display: flex;
-      justify-content: center;
-      align-items: center;
-
-      border-radius: 50%;
-
-      background: white;
-
-      color: #4285f4;
-
-      font-size: 14px;
-      font-weight: 900;
-    }
-
-    .profile-image {
-      width: 28px;
-      height: 28px;
-
-      border-radius: 50%;
-
-      object-fit: cover;
-    }
-
-
-
-    /* ========================================
-       메인
-    ======================================== */
-
-    .hero {
-      position: relative;
-
-      min-height: 100vh;
-
-      display: grid;
-
-      grid-template-columns:
-        1fr
-        0.95fr;
-
-      align-items: center;
-
-      gap: 75px;
-
-      padding: 145px 7% 80px;
-    }
-
-
-
-    /* 배경 그리드 */
-
-    .grid-bg {
-      position: absolute;
-
-      inset: 0;
-
-      pointer-events: none;
-
-      background-image:
-        linear-gradient(
-          rgba(255,255,255,0.025) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(255,255,255,0.025) 1px,
-          transparent 1px
-        );
-
-      background-size: 45px 45px;
-
-      mask-image:
-        linear-gradient(
-          to bottom,
-          transparent,
-          black 20%,
-          black 75%,
-          transparent
-        );
-
-      z-index: -1;
-    }
-
-
-
-    /* ========================================
-       왼쪽 설명
-    ======================================== */
-
-    .hero-left {
-      max-width: 670px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-
-      gap: 8px;
-
-      padding: 8px 14px;
-
-      margin-bottom: 24px;
-
-      border-radius: 30px;
-
-      background: rgba(53, 199, 177, 0.1);
-
-      border: 1px solid rgba(53, 199, 177, 0.2);
-
-      color: #56d8c3;
-
-      font-size: 12px;
-      font-weight: 800;
-
-      letter-spacing: 0.5px;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-
-      border-radius: 50%;
-
-      background: #43d2bb;
-
-      box-shadow:
-        0 0 10px rgba(67, 210, 187, 0.8);
-    }
-
-
-
-    h1 {
-      font-size: clamp(48px, 5vw, 76px);
-
-      line-height: 1.07;
-
-      letter-spacing: -4px;
-
-      margin-bottom: 25px;
-    }
-
-    h1 span {
-      color: #46d0b9;
-    }
-
-
-
-    .description {
-      max-width: 600px;
-
-      color: #9ba8af;
-
-      font-size: 17px;
-
-      line-height: 1.9;
-
-      word-break: keep-all;
-    }
-
-
-
-    /* ========================================
-       메인 버튼
-    ======================================== */
-
-    .hero-buttons {
-      display: flex;
-
-      flex-wrap: wrap;
-
-      gap: 12px;
-
-      margin-top: 35px;
-    }
-
-    .start-button {
-      padding: 15px 25px;
-
-      border: none;
-
-      border-radius: 10px;
-
-      background: #39bea8;
-
-      color: #07110f;
-
-      font-size: 14px;
-      font-weight: 800;
-
-      cursor: pointer;
-
-      transition: 0.25s;
-
-      box-shadow:
-        0 8px 30px rgba(57, 190, 168, 0.15);
-    }
-
-    .start-button:hover {
-      transform: translateY(-2px);
-
-      background: #4bd1b9;
-    }
-
-
-
-    .secondary-button {
-      padding: 15px 23px;
-
-      border: 1px solid rgba(255,255,255,0.13);
-
-      border-radius: 10px;
-
-      background: rgba(255,255,255,0.04);
-
-      color: #e0e6e8;
-
-      font-size: 14px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .secondary-button:hover {
-      background: rgba(255,255,255,0.08);
-    }
-
-
-
-    /* ========================================
-       작은 특징
-    ======================================== */
-
-    .features {
-      display: flex;
-
-      gap: 40px;
-
-      margin-top: 48px;
-    }
-
-    .feature-title {
-      margin-bottom: 4px;
-
-      color: #e7eeee;
-
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .feature-text {
-      color: #728087;
-
-      font-size: 12px;
-    }
-
-
-
-    /* ========================================
-       오른쪽 수사 모니터
-    ======================================== */
-
-    .monitor-card {
-      position: relative;
-
-      background:
-        linear-gradient(
-          145deg,
-          rgba(21,30,38,0.98),
-          rgba(12,18,23,0.98)
-        );
-
-      border: 1px solid rgba(255,255,255,0.09);
-
-      border-radius: 23px;
-
-      padding: 22px;
-
-      box-shadow:
-        0 30px 80px rgba(0,0,0,0.4);
-
-      overflow: hidden;
-    }
-
-
-
-    .monitor-card::before {
-      content: "";
-
-      position: absolute;
-
-      width: 260px;
-      height: 260px;
-
-      top: -100px;
-      right: -100px;
-
-      background: rgba(56, 192, 168, 0.06);
-
-      border-radius: 50%;
-
-      filter: blur(30px);
-    }
-
-
-
-    /* 모니터 헤더 */
-
-    .monitor-header {
-      display: flex;
-
-      align-items: center;
-      justify-content: space-between;
-
-      margin-bottom: 18px;
-    }
-
-    .case-info {
-      display: flex;
-
-      flex-direction: column;
-
-      gap: 4px;
-    }
-
-    .case-label {
-      color: #65747b;
-
-      font-size: 10px;
-      font-weight: 800;
-
-      letter-spacing: 1.5px;
-    }
-
-    .case-title {
-      font-size: 15px;
-
-      font-weight: 800;
-    }
-
-    .recording {
-      display: flex;
-
-      align-items: center;
-
-      gap: 7px;
-
-      color: #55d7c1;
-
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    .record-dot {
-      width: 7px;
-      height: 7px;
-
-      border-radius: 50%;
-
-      background: #42d4bc;
-
-      box-shadow:
-        0 0 12px rgba(66, 212, 188, 0.9);
-
-      animation:
-        recordBlink
-        1.3s infinite;
-    }
-
-    @keyframes recordBlink {
-      50% {
-        opacity: 0.25;
-      }
-    }
-
-
-
-    /* ========================================
-       심박수 화면
-    ======================================== */
-
-    .heart-monitor {
-      position: relative;
-
-      height: 250px;
-
-      overflow: hidden;
-
-      border-radius: 15px;
-
-      background: #080d11;
-
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-
-
-    /* 모니터 격자 */
-
-    .heart-monitor::before {
-      content: "";
-
-      position: absolute;
-
-      inset: 0;
-
-      background-image:
-        linear-gradient(
-          rgba(66,212,188,0.07) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          rgba(66,212,188,0.07) 1px,
-          transparent 1px
-        );
-
-      background-size: 25px 25px;
-    }
-
-
-
-    /* 심박수 숫자 */
-
-    .bpm-panel {
-      position: absolute;
-
-      top: 18px;
-      left: 18px;
-
-      z-index: 10;
-    }
-
-    .bpm-label {
-      color: #58716c;
-
-      font-size: 9px;
-
-      letter-spacing: 1.5px;
-
-      margin-bottom: 3px;
-    }
-
-    .bpm-value {
-      display: flex;
-
-      align-items: flex-end;
-
-      gap: 6px;
-    }
-
-    .bpm-number {
-      color: #43d4bb;
-
-      font-size: 38px;
-
-      line-height: 1;
-
-      font-weight: 800;
-
-      text-shadow:
-        0 0 20px rgba(67,212,187,0.25);
-    }
-
-    .bpm-unit {
-      padding-bottom: 4px;
-
-      color: #54716c;
-
-      font-size: 10px;
-    }
-
-
-
-    /* ========================================
-       심전도 SVG
-    ======================================== */
-
-    .ecg-svg {
-      position: absolute;
-
-      left: 0;
-      bottom: 25px;
-
-      width: 200%;
-      height: 140px;
-
-      animation:
-        ecgMove
-        5s linear infinite;
-    }
-
-    .ecg-line {
-      fill: none;
-
-      stroke: #42d4bc;
-
-      stroke-width: 2.2;
-
-      stroke-linecap: round;
-
-      stroke-linejoin: round;
-
-      filter:
-        drop-shadow(
-          0 0 5px
-          rgba(66,212,188,0.6)
-        );
-    }
-
-    @keyframes ecgMove {
-
-      from {
-        transform: translateX(0);
-      }
-
-      to {
-        transform: translateX(-50%);
-      }
-
-    }
-
-
-
-    /* ========================================
-       사건 수치
-    ======================================== */
-
-    .data-row {
-      display: grid;
-
-      grid-template-columns:
-        repeat(3, 1fr);
-
-      gap: 10px;
-
-      margin-top: 12px;
-    }
-
-    .data-card {
-      padding: 13px;
-
-      border-radius: 11px;
-
-      background: rgba(255,255,255,0.035);
-
-      border: 1px solid rgba(255,255,255,0.055);
-    }
-
-    .data-name {
-      margin-bottom: 7px;
-
-      color: #6d7b82;
-
-      font-size: 10px;
-    }
-
-    .data-value {
-      color: #e8eeee;
-
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .data-value.green {
-      color: #49d0b9;
-    }
-
-
-
-    /* ========================================
-       AI 분석창
-    ======================================== */
-
-    .ai-analysis {
-      position: relative;
-
-      margin-top: 12px;
-
-      padding: 15px;
-
-      border-radius: 12px;
-
-      background: rgba(57,190,168,0.06);
-
-      border: 1px solid rgba(57,190,168,0.14);
-    }
-
-    .ai-analysis-title {
-      display: flex;
-
-      align-items: center;
-
-      gap: 8px;
-
-      margin-bottom: 7px;
-
-      color: #55d2bd;
-
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .ai-analysis-text {
-      color: #8e9ba1;
-
-      font-size: 11px;
-
-      line-height: 1.65;
-    }
-
-
-
-    /* ========================================
-       오른쪽 작은 사건 카드
-    ======================================== */
-
-    .floating-clue {
-      position: absolute;
-
-      top: 110px;
-      right: -30px;
-
-      width: 185px;
-
-      padding: 14px;
-
-      border-radius: 13px;
-
-      background: #182229;
-
-      border: 1px solid rgba(255,255,255,0.09);
-
-      box-shadow:
-        0 15px 40px rgba(0,0,0,0.4);
-    }
-
-    .clue-label {
-      margin-bottom: 5px;
-
-      color: #6e7d83;
-
-      font-size: 9px;
-      font-weight: 800;
-    }
-
-    .clue-title {
-      margin-bottom: 7px;
-
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .clue-text {
-      color: #8c999f;
-
-      font-size: 10px;
-
-      line-height: 1.55;
-    }
-
-
-
-    /* ========================================
-       로그인 모달
-    ======================================== */
-
-    .login-overlay {
-      position: fixed;
-
-      inset: 0;
-
-      display: none;
-
-      align-items: center;
-      justify-content: center;
-
-      padding: 20px;
-
-      background: rgba(0,0,0,0.7);
-
-      backdrop-filter: blur(10px);
-
-      z-index: 3000;
-    }
-
-    .login-overlay.show {
-      display: flex;
-    }
-
-
-
-    .login-modal {
-      position: relative;
-
-      width: 100%;
-      max-width: 420px;
-
-      padding: 37px;
-
-      border-radius: 20px;
-
-      background: #121a20;
-
-      border: 1px solid rgba(255,255,255,0.1);
-
-      text-align: center;
-
-      box-shadow:
-        0 30px 90px rgba(0,0,0,0.55);
-    }
-
-
-
-    .close-button {
-      position: absolute;
-
-      top: 16px;
-      right: 18px;
-
-      border: none;
-
-      background: none;
-
-      color: #7e8a90;
-
-      font-size: 25px;
-
-      cursor: pointer;
-    }
-
-
-
-    .login-icon {
-      width: 65px;
-      height: 65px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      margin: 0 auto 19px;
-
-      border-radius: 18px;
-
-      background: rgba(57,190,168,0.1);
-
-      border: 1px solid rgba(57,190,168,0.2);
-
-      color: #4dd0ba;
-
-      font-size: 27px;
-    }
-
-
-
-    .login-modal h2 {
-      margin-bottom: 10px;
-
-      font-size: 23px;
-    }
-
-
-
-    .login-modal p {
-      margin-bottom: 25px;
-
-      color: #839198;
-
-      font-size: 13px;
-
-      line-height: 1.7;
-    }
-
-
-
-    .google-modal-button {
-      width: 100%;
-      height: 52px;
-
-      display: flex;
-
-      align-items: center;
-      justify-content: center;
-
-      gap: 10px;
-
-      border: 1px solid rgba(255,255,255,0.13);
-
-      border-radius: 10px;
-
-      background: #ffffff;
-
-      color: #202124;
-
-      font-size: 14px;
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-    }
-
-    .google-modal-button:hover {
-      background: #f3f5f6;
-    }
-
-
-
-    .login-error {
-      display: none;
-
-      margin-top: 14px;
-
-      padding: 10px;
-
-      border-radius: 8px;
-
-      background: rgba(210,70,70,0.12);
-
-      color: #ff9e9e;
-
-      font-size: 11px;
-    }
-
-
-
-    .login-small {
-      margin-top: 17px !important;
-      margin-bottom: 0 !important;
-
-      color: #536168 !important;
-
-      font-size: 10px !important;
-    }
-
-
-
-    /* ========================================
-       반응형
-    ======================================== */
-
-    @media(max-width: 1000px) {
-
-      nav {
-        display: none;
-      }
-
-      .hero {
-        grid-template-columns: 1fr;
-
-        text-align: center;
-
-        padding-top: 130px;
-      }
-
-      .hero-left {
-        margin: auto;
-      }
-
-      .description {
-        margin: auto;
-      }
-
-      .hero-buttons,
-      .features {
-        justify-content: center;
-      }
-
-      .monitor-card {
-        width: 100%;
-        max-width: 650px;
-
-        margin: auto;
-      }
-
-      .floating-clue {
-        right: 15px;
-      }
-
-    }
-
-
-
-    @media(max-width: 620px) {
-
-      header {
-        padding: 0 5%;
-      }
-
-      .logo {
-        font-size: 15px;
-      }
-
-      .google-login .login-text {
-        display: none;
-      }
-
-      h1 {
-        letter-spacing: -2px;
-      }
-
-      .description {
-        font-size: 15px;
-      }
-
-      .features {
-        gap: 20px;
-      }
-
-      .heart-monitor {
-        height: 220px;
-      }
-
-      .floating-clue {
-        display: none;
-      }
-
-      .data-row {
-        grid-template-columns: 1fr;
-      }
-
-      .login-modal {
-        padding: 34px 22px;
-      }
-
-    }
-
-  </style>
-</head>
-
-
-<body>
-
-
-<!-- ========================================
-     HEADER
-======================================== -->
-
-<header>
-
-  <div class="logo">
-
-    <div class="logo-mark">
-      ♡
+<!-- 사건 개요 -->
+<div class="login-overlay" id="briefOverlay">
+  <div class="login-modal wide">
+    <button class="close-button" onclick="closeModal('briefOverlay')">×</button>
+    <div class="case-label">CASE FILE 001 · BRIEFING</div>
+    <h2 style="margin-top:6px">냉동고 속에서 사라진 HX-7</h2>
+    <div class="modal-scroll">
+      <p>한빛대 생명과학관 B동 3층 초저온(-80℃) 냉동고에서 신약 후보 물질 <b>HX-7</b> 샘플이 사라졌습니다. 냉동고 문은 <b>02:16</b>에 열려 <b>02:38</b>에 닫혔습니다.</p>
+      <p>용의자는 4명. 당신은 <b>심박 모니터</b>를 연결한 상태로 심문하고, 증거실의 객관 기록과 대조해 범인을 찾아야 합니다.</p>
+      <div class="sec-t">규칙</div>
+      <div class="fb g">수사 포인트는 <b>16점</b>. 질문 1회 = 1점, 증거 열람 1회 = 1점. 전부 조사할 수는 없습니다.</div>
+      <div class="fb m">심박수는 <b>긴장·각성의 신호</b>일 뿐 거짓말의 증거가 아닙니다. 기준선(안정 시 심박)과 비교하고, 반드시 물증으로 확인하세요.</div>
+      <div class="fb b">최종 추리에서는 범인과 함께 <b>근거 최대 4개</b>를 제출합니다. 심박만 믿고 고른 근거는 감점됩니다.</div>
+      <div class="sec-t">용의자</div>
+      <div class="fb">오지훈(대학원생) · 한서진(박사후 연구원) · 윤채린(연구실 기술원) · 강도윤(연구책임 교수)</div>
     </div>
-
-    심박 추적
-
+    <div style="margin-top:18px"><button class="start-button" onclick="closeModal('briefOverlay')">수사 시작</button></div>
   </div>
-
-
-  <div class="header-right">
-
-    <nav>
-      <a href="#">홈</a>
-
-      <a
-        href="#"
-        onclick="startGame(); return false;"
-      >
-        사건 수사
-      </a>
-
-      <a href="#">
-        프로젝트 소개
-      </a>
-    </nav>
-
-
-
-    <button
-      class="google-login"
-      id="authButton"
-      onclick="openLogin()"
-    >
-
-      <span class="google-symbol">
-        G
-      </span>
-
-      <span class="login-text">
-        Google로 로그인
-      </span>
-
-    </button>
-
-  </div>
-
-</header>
-
-
-
-<!-- ========================================
-     MAIN
-======================================== -->
-
-<main class="hero">
-
-  <div class="grid-bg"></div>
-
-
-  <!-- 왼쪽 -->
-
-  <section class="hero-left">
-
-    <div class="badge">
-
-      <div class="badge-dot"></div>
-
-      AI × 생체 데이터 × 과학 추리
-
-    </div>
-
-
-    <h1>
-
-      심장은<br>
-
-      <span>
-        무엇을 알고 있을까?
-      </span>
-
-    </h1>
-
-
-    <p class="description">
-
-      용의자의 심박수 변화와 사건 기록을 분석해
-      숨겨진 단서를 찾아내세요.
-
-      심박수 데이터와 상황별 반응을 비교하고,
-      인공지능의 분석을 참고해 사건의 진실을 추리하는
-      과학 기반 수사 게임입니다.
-
-    </p>
-
-
-
-    <div class="hero-buttons">
-
-      <button
-        class="start-button"
-        onclick="startGame()"
-      >
-        사건 수사 시작
-      </button>
-
-
-      <button
-        class="secondary-button"
-        id="saveLoginButton"
-        onclick="openLogin()"
-      >
-        로그인하고 수사 기록 저장
-      </button>
-
-    </div>
-
-
-
-    <div class="features">
-
-      <div>
-
-        <div class="feature-title">
-          BPM
-        </div>
-
-        <div class="feature-text">
-          심박 변화 분석
-        </div>
-
-      </div>
-
-
-      <div>
-
-        <div class="feature-title">
-          AI
-        </div>
-
-        <div class="feature-text">
-          반응 패턴 분석
-        </div>
-
-      </div>
-
-
-      <div>
-
-        <div class="feature-title">
-          CASE
-        </div>
-
-        <div class="feature-text">
-          과학적 추리
-        </div>
-
-      </div>
-
-    </div>
-
-  </section>
-
-
-
-  <!-- ========================================
-       오른쪽 모니터
-  ======================================== -->
-
-  <section class="monitor-card">
-
-
-    <div class="monitor-header">
-
-      <div class="case-info">
-
-        <div class="case-label">
-          CASE FILE 001
-        </div>
-
-        <div class="case-title">
-          심박 반응 분석 기록
-        </div>
-
-      </div>
-
-
-      <div class="recording">
-
-        <div class="record-dot"></div>
-
-        ANALYZING
-
-      </div>
-
-    </div>
-
-
-
-    <!-- 심박수 -->
-
-    <div class="heart-monitor">
-
-      <div class="bpm-panel">
-
-        <div class="bpm-label">
-          HEART RATE
-        </div>
-
-
-        <div class="bpm-value">
-
-          <div
-            class="bpm-number"
-            id="bpmNumber"
-          >
-            82
-          </div>
-
-          <div class="bpm-unit">
-            BPM
-          </div>
-
-        </div>
-
-      </div>
-
-
-
-      <!-- 심전도 -->
-
-      <svg
-        class="ecg-svg"
-        viewBox="0 0 1000 160"
-        preserveAspectRatio="none"
-      >
-
-        <path
-          class="ecg-line"
-          d="
-          M0 90
-          L80 90
-          L105 90
-          L120 82
-          L132 96
-          L145 20
-          L165 135
-          L185 72
-          L205 90
-          L280 90
-
-          L330 90
-          L355 90
-          L370 82
-          L382 96
-          L395 20
-          L415 135
-          L435 72
-          L455 90
-          L530 90
-
-          L580 90
-          L605 90
-          L620 82
-          L632 96
-          L645 20
-          L665 135
-          L685 72
-          L705 90
-          L780 90
-
-          L830 90
-          L855 90
-          L870 82
-          L882 96
-          L895 20
-          L915 135
-          L935 72
-          L955 90
-          L1000 90
-          "
-        />
-
-      </svg>
-
-    </div>
-
-
-
-    <!-- 데이터 -->
-
-    <div class="data-row">
-
-      <div class="data-card">
-
-        <div class="data-name">
-          안정 상태
-        </div>
-
-        <div class="data-value">
-          71 BPM
-        </div>
-
-      </div>
-
-
-      <div class="data-card">
-
-        <div class="data-name">
-          현재 심박
-        </div>
-
-        <div
-          class="data-value green"
-          id="currentBpm"
-        >
-          82 BPM
-        </div>
-
-      </div>
-
-
-      <div class="data-card">
-
-        <div class="data-name">
-          변화량
-        </div>
-
-        <div
-          class="data-value"
-          id="changeBpm"
-        >
-          +11
-        </div>
-
-      </div>
-
-    </div>
-
-
-
-    <!-- AI 분석 -->
-
-    <div class="ai-analysis">
-
-      <div class="ai-analysis-title">
-        ◈ AI 반응 분석
-      </div>
-
-      <div class="ai-analysis-text">
-
-        특정 질문 이후 심박수가 평상시보다 상승했습니다.
-        단, 심박 변화만으로 진술의 진위를 판단할 수는 없습니다.
-        다른 사건 자료와 함께 분석하세요.
-
-      </div>
-
-    </div>
-
-
-
-    <!-- 단서 카드 -->
-
-    <div class="floating-clue">
-
-      <div class="clue-label">
-        NEW EVIDENCE
-      </div>
-
-      <div class="clue-title">
-        질문 반응 기록
-      </div>
-
-      <div class="clue-text">
-        사건 발생 시각에 대한 질문 직후
-        심박 변화가 감지되었습니다.
-      </div>
-
-    </div>
-
-
-  </section>
-
-</main>
-
-
-
-<!-- ========================================
-     로그인 팝업
-======================================== -->
-
-<div
-  class="login-overlay"
-  id="loginOverlay"
->
-
-  <div class="login-modal">
-
-
-    <button
-      class="close-button"
-      onclick="closeLogin()"
-    >
-      ×
-    </button>
-
-
-
-    <div class="login-icon">
-      ♡
-    </div>
-
-
-
-    <h2>
-      수사 기록 로그인
-    </h2>
-
-
-
-    <p>
-
-      Google 계정으로 로그인하면
-      사건 진행 상황과 분석 기록을
-      계정별로 저장할 수 있습니다.
-
-    </p>
-
-
-
-    <button
-      class="google-modal-button"
-      id="googleLoginButton"
-      onclick="googleLogin()"
-    >
-
-      <span class="google-symbol">
-        G
-      </span>
-
-      Google 계정으로 계속하기
-
-    </button>
-
-
-
-    <div
-      class="login-error"
-      id="loginError"
-    ></div>
-
-
-
-    <p class="login-small">
-      Firebase Authentication을 이용합니다.
-    </p>
-
-  </div>
-
 </div>
 
+<!-- 프로젝트 소개 -->
+<div class="login-overlay" id="aboutOverlay">
+  <div class="login-modal wide">
+    <button class="close-button" onclick="closeModal('aboutOverlay')">×</button>
+    <h2>프로젝트 소개</h2>
+    <p>「심박 추적」은 심박수·자율신경계·카페인·약물·스트레스 같은 생리학 개념을 추리로 배우는 과학 교육 게임입니다.</p>
+    <p>핵심 메시지: <b>심박수 변화는 거짓말이 아니라 '각성 상태'를 보여줍니다.</b> 그래서 같은 데이터도 사람과 상황에 따라 전혀 다르게 해석해야 합니다. 이 게임의 사건과 인물은 모두 허구입니다.</p>
+    <button class="start-button" onclick="closeModal('aboutOverlay')">닫기</button>
+  </div>
+</div>
 
+<!-- 최종 추리 -->
+<div class="login-overlay" id="accuseOverlay">
+  <div class="login-modal wide">
+    <button class="close-button" onclick="closeModal('accuseOverlay')">×</button>
+    <h2>최종 추리 제출</h2>
+    <div class="modal-scroll">
+      <div class="sec-t" style="margin-top:6px">1. 범인을 지목하세요</div>
+      <div class="pick-grid" id="pickSuspect"></div>
+      <div class="sec-t">2. 근거를 고르세요 (최대 4개, 수집한 자료만 표시)</div>
+      <div id="pickEvidence"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="start-button" onclick="submitAccuse()">추리 제출</button>
+      <span id="accuseMsg" style="font-size:12px;color:#ff9e9e"></span>
+    </div>
+  </div>
+</div>
 
-<!-- ========================================
-     FIREBASE
-======================================== -->
+<!-- 결과 -->
+<div class="login-overlay" id="resultOverlay">
+  <div class="login-modal wide">
+    <div id="resultBody"></div>
+  </div>
+</div>
 
 <script type="module">
+/* Firebase는 동적으로 불러옵니다. 실패해도 게임은 정상 동작합니다. */
+const firebaseConfig = {
+  apiKey: "AIzaSyBqzFs-U2JIckNvQHYDXJCuaz4yEuwlQpg",
+  authDomain: "sceince-education-game2.firebaseapp.com",
+  projectId: "sceince-education-game2",
+  storageBucket: "sceince-education-game2.firebasestorage.app",
+  messagingSenderId: "978807492671",
+  appId: "1:978807492671:web:8dd26b9fa1b5fbb2a5288a",
+  measurementId: "G-CRXKR21KW0"
+};
+let auth = null, provider = null, signInWithPopup = null, signOut = null;
+let currentUser = null;
 
+const $ = (id) => document.getElementById(id);
 
-  /* Firebase 불러오기 */
+/* ========== 모달 ========== */
+window.openLogin = () => $("loginOverlay").classList.add("show");
+window.closeLogin = () => { $("loginOverlay").classList.remove("show"); hideLoginError(); };
+window.closeModal = (id) => $(id).classList.remove("show");
+window.openAbout = () => $("aboutOverlay").classList.add("show");
+window.openBrief = () => $("briefOverlay").classList.add("show");
 
-  import {
-    initializeApp
+function showLoginError(m){ const b=$("loginError"); b.textContent=m; b.style.display="block"; }
+function hideLoginError(){ $("loginError").style.display="none"; }
+
+window.googleLogin = async function () {
+  hideLoginError();
+  if (!auth) { showLoginError("로그인 모듈을 불러오지 못했습니다. 네트워크를 확인하고 새로고침하세요. (게임은 로그인 없이도 가능합니다)"); return; }
+  const button = $("googleLoginButton");
+  button.disabled = true; button.textContent = "로그인 중...";
+  try {
+    const result = await signInWithPopup(auth, provider);
+    currentUser = result.user;
+    closeLogin();
+  } catch (error) {
+    console.error("Firebase 로그인 오류:", error);
+    if (error.code === "auth/popup-closed-by-user") showLoginError("Google 로그인 창이 닫혔습니다.");
+    else if (error.code === "auth/popup-blocked") showLoginError("브라우저가 로그인 팝업을 차단했습니다.");
+    else if (error.code === "auth/unauthorized-domain") showLoginError("현재 GitHub Pages 주소가 Firebase 승인된 도메인에 등록되어 있지 않습니다.");
+    else showLoginError("로그인 중 오류가 발생했습니다.");
+  } finally {
+    button.disabled = false;
+    button.innerHTML = `<span class="google-symbol">G</span> Google 계정으로 계속하기`;
   }
-  from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+};
 
+window.googleLogout = async function () {
+  try { if (signOut) await signOut(auth); } catch (e) { console.error(e); }
+};
 
-  import {
-    getAuth,
-    GoogleAuthProvider,
-    signInWithPopup,
-    signOut,
-    onAuthStateChanged
+function onUser(user) {
+  currentUser = user;
+  const authButton = $("authButton");
+  const saveButton = $("saveLoginButton");
+  authButton.innerHTML = "";
+
+  if (user) {
+    if (user.photoURL) {
+      const img = document.createElement("img");
+      img.src = user.photoURL; img.alt = "프로필"; img.className = "profile-image";
+      authButton.appendChild(img);
+    }
+    const nm = document.createElement("span");
+    nm.className = "login-text"; nm.textContent = user.displayName || "사용자";
+    authButton.appendChild(nm);
+    authButton.onclick = function () {
+      if (confirm(`${user.displayName || "사용자"}님으로 로그인되어 있습니다.\n로그아웃하시겠습니까?`)) googleLogout();
+    };
+    saveButton.onclick = function () {
+      const b = loadSave().best;
+      alert(b ? `${user.displayName || "사용자"}님의 최고 기록: ${b.rank} 등급 / ${b.score}점` : `${user.displayName || "사용자"}님의 계정에 수사 기록이 저장됩니다.`);
+    };
+  } else {
+    const g = document.createElement("span"); g.className = "google-symbol"; g.textContent = "G";
+    const t = document.createElement("span"); t.className = "login-text"; t.textContent = "Google로 로그인";
+    authButton.append(g, t);
+    authButton.onclick = openLogin;
+    saveButton.onclick = openLogin;
   }
-  from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+  updateHomeButton();
+  if ($("game").classList.contains("show")) renderGuestNote();
+}
 
 
+function updateHomeButton(){
+  const sb = $("saveLoginButton");
+  if (currentUser) {
+    const b = loadSave().best;
+    sb.textContent = b ? `내 최고 기록 ${b.rank} (${b.score}점)` : "수사 기록 저장 준비 완료";
+  } else sb.textContent = "로그인하고 수사 기록 저장";
+}
 
-  /* ========================================
-     Firebase 설정
-  ======================================== */
+$("loginOverlay").addEventListener("click", (e) => { if (e.target === $("loginOverlay")) closeLogin(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.querySelectorAll(".login-overlay.show").forEach(o => o.classList.remove("show"));
+});
 
-  const firebaseConfig = {
+/* 메인 화면 심박 숫자 */
+setInterval(function () {
+  const bpm = Math.floor(Math.random() * 7) + 79;
+  $("bpmNumber").textContent = bpm;
+  $("currentBpm").textContent = bpm + " BPM";
+  const d = bpm - 71;
+  $("changeBpm").textContent = d >= 0 ? "+" + d : d;
+}, 1800);
 
-    apiKey:
-      "AIzaSyBqzFs-U2JIckNvQHYDXJCuaz4yEuwlQpg",
+/* ==========================================================
+   게임 데이터
+========================================================== */
+const AP_MAX = 16;
 
-    authDomain:
-      "sceince-education-game2.firebaseapp.com",
+const SUSPECTS = [
+  { id: "jihun",   name: "오지훈", role: "박사과정 대학원생", base: 88, ini: "지" },
+  { id: "seojin",  name: "한서진", role: "박사후 연구원",     base: 68, ini: "서" },
+  { id: "chaerin", name: "윤채린", role: "연구실 기술원",     base: 64, ini: "채" },
+  { id: "doyun",   name: "강도윤", role: "연구책임 교수",     base: 74, ini: "도" }
+];
 
-    projectId:
-      "sceince-education-game2",
+const QUESTIONS = {
+  jihun: [
+    { id: "j1", q: "어젯밤 새벽 2시 무렵 어디에 계셨나요?",
+      a: "정문 앞 편의점에 야식 사러 갔었어요. 에너지 드링크 세 캔째라 가만있어도 심장이 뛰네요.",
+      bpm: 104, w: -8,
+      ai: "기준선(88)보다 +16 상승했습니다. 다만 이 사람은 안정 시 심박이 이미 높은 편이고, 진술에 카페인 과다 섭취가 언급되었습니다. 상승의 원인을 단정하기 어렵습니다.", sci: "caffeine" },
+    { id: "j2", q: "출입카드를 누군가에게 빌려준 적이 있나요?",
+      a: "빌려준 적은 없어요. 대신 지난주에 잃어버려서 새로 발급받았어요.",
+      bpm: 92, w: 6,
+      ai: "변화량 +4로 뚜렷한 반응이 없습니다. '카드 분실·재발급' 진술은 시스템 기록으로 확인할 수 있습니다." },
+    { id: "j3", q: "HX-7 샘플이 없어졌다는 소식을 어떻게 들으셨나요?",
+      a: "아침에 팀 단톡에서 봤어요. 저희 팀 핵심 샘플인데… 믿기지 않아요.",
+      bpm: 99, w: 0,
+      ai: "+11 상승. 중요한 사건에 대한 질문은 누구에게나 긴장을 높일 수 있습니다." }
+  ],
+  seojin: [
+    { id: "s1", q: "그날 밤 몇 시까지 연구실에 계셨나요?",
+      a: "새벽 1시쯤 나왔어요. 그 뒤엔 곧장 집에 갔고요.",
+      bpm: 96, w: -8,
+      ai: "+28의 큰 상승이 있었습니다. 하지만 심박은 '긴장했다'는 사실만 보여줄 뿐 이유를 알려주지 않습니다. 진술을 객관 기록과 대조하세요." },
+    { id: "s2", q: "허가받지 않고 한 작업이 있나요?",
+      a: "…논문 마감이 급해서 허락 없이 장비를 조금 썼어요. 도난과는 상관없어요.",
+      bpm: 91, w: -8,
+      ai: "+23 상승. 규정 위반을 털어놓는 상황 자체가 스트레스 반응을 일으킬 수 있습니다. 도난과의 연결은 확인되지 않았습니다.", sci: "stress" },
+    { id: "s3", q: "HX-7을 가져간 적이 있나요?",
+      a: "아니요! 제가 왜 그걸… 저를 의심하세요?",
+      bpm: 84, w: -5,
+      ai: "+16 상승. 억울함과 불안도 심박을 올립니다. 무고한 사람도 의심받는 상황에서 긴장합니다." }
+  ],
+  chaerin: [
+    { id: "c1", q: "새벽 2시 무렵 어디 계셨나요?",
+      a: "집에서 자고 있었어요. 새벽엔 늘 일찍 자서요.",
+      bpm: 66, w: 8,
+      ai: "+2로 거의 변화가 없습니다. 침착함일 수도 있지만, 생리 반응 자체가 약해져 있을 가능성도 배제할 수 없습니다. '반응 없음'이 결백의 증거는 아닙니다." },
+    { id: "c2", q: "오지훈 씨의 출입카드 재발급은 누가 처리했죠?",
+      a: "제가 했죠, 제 업무니까요. 구 카드는 그 자리에서 바로 비활성화했어요.",
+      bpm: 67, w: 10,
+      ai: "+3. 이 진술은 카드 시스템 로그로 사실 여부를 확인할 수 있는 내용입니다." },
+    { id: "c3", q: "복용 중인 약이 있나요?",
+      a: "공연 불안 때문에 처방받은 약이 있어요. 별거 아니에요.",
+      bpm: 65, w: 6,
+      ai: "+1. 일부 약물(예: 베타차단제)은 심박 반응을 줄입니다. 어떤 약인지 확인해 볼 가치가 있습니다.", sci: "blunted" }
+  ],
+  doyun: [
+    { id: "d1", q: "새벽 2시경에는 연락이 닿지 않던데요?",
+      a: "해외 학회 화상 회의 중이었네. 밤새 접속해 있었지.",
+      bpm: 78, w: 0,
+      ai: "+4. 큰 변화는 없습니다. 접속 기록으로 확인할 수 있는 진술입니다." },
+    { id: "d2", q: "연구비 집행에 문제는 없나요?",
+      a: "…감사 준비 중이야. 지금 그게 무슨 상관이지?",
+      bpm: 101, w: -8,
+      ai: "+27의 큰 상승입니다. 하지만 이 반응은 '연구비'라는 질문 주제와 관련된 스트레스일 수 있으며, 도난과의 연관은 증명되지 않았습니다.", sci: "stress" },
+    { id: "d3", q: "HX-7의 가치는 어느 정도인가요?",
+      a: "논문과 특허로 이어질 핵심 샘플이지. 연구실 전체의 손실이야.",
+      bpm: 80, w: 0,
+      ai: "+6. 평범한 범위의 변화입니다." }
+  ]
+};
 
-    storageBucket:
-      "sceince-education-game2.firebasestorage.app",
+const QMAP = {};
+Object.keys(QUESTIONS).forEach(sid => QUESTIONS[sid].forEach(q => { q.sid = sid; QMAP[q.id] = q; }));
 
-    messagingSenderId:
-      "978807492671",
+const EVIDENCE = [
+  { id: "e1", title: "B동 출입 로그", w: 8,
+    body: "B동 3층 출입: 02:14 '오지훈' 카드로 입실 / 02:41 동일 카드로 퇴실. 한서진·윤채린·강도윤 카드는 이 시간대 기록 없음." },
+  { id: "e2", title: "편의점 CCTV·결제 기록", w: 15,
+    body: "정문 앞 편의점: 오지훈 01:58 입점, 02:21 에너지 드링크·컵라면 결제, 02:32 퇴점. 같은 시각 B동 출입 기록(02:14)과 모순됩니다." },
+  { id: "e3", title: "카드 재발급 시스템 로그", w: 15,
+    body: "지난주 목요일 오지훈 카드 분실 신고 → 재발급 처리자 '윤채린'. 구 카드 비활성화 항목은 공란이며, 구 카드는 아직 유효 상태입니다." },
+  { id: "e4", title: "초저온 냉동고 온도 로그", w: 4,
+    body: "문 열림 02:16, 닫힘 02:38. 내부 온도 -80℃ → -61℃. HX-7 랙이 비어 있음. 샘플은 상온에 오래 노출되면 변성되므로 범인은 저온 운반 수단을 준비했어야 합니다." },
+  { id: "e5", title: "한서진 교통카드 기록", w: 2,
+    body: "심야버스 01:35 승차, 02:02 자택 인근 정류장 하차. 02:09 자택 공동현관 출입 기록. 범행 시각 B동에 있을 수 없습니다." },
+  { id: "e6", title: "강도윤 화상회의 접속 기록", w: 2,
+    body: "해외 학회 화상회의 01:50~03:10 연속 접속, 카메라 켜짐 기록. 범행 시각 B동에 있을 수 없습니다." },
+  { id: "e7", title: "윤채린 사물함 약봉지", w: 10,
+    body: "프로프라놀롤 40mg(3개월 전 처방). 교감신경 반응을 줄이는 베타차단제로, 긴장 상황에서도 심박 상승을 억제합니다. 이 약만으로 범행을 증명할 수는 없습니다." },
+  { id: "e8", title: "야간 드라이아이스 불출 장부", w: 15,
+    body: "01:52 드라이아이스 10kg 불출, 서명 '윤채린', 사유 '장비 점검'. 평소 야간 불출은 거의 없는 항목입니다. 진술('집에서 자고 있었다')과 모순됩니다." },
+  { id: "e9", title: "연구비 정산 서류", w: -4,
+    body: "장비 구매비 일부가 미정산 상태이며 다음 주 내부 감사 예정. 도난 사건과 직접 관련은 없습니다." }
+];
+const EMAP = {}; EVIDENCE.forEach(e => EMAP[e.id] = e);
 
-    appId:
-      "1:978807492671:web:8dd26b9fa1b5fbb2a5288a",
+const SCIENCE = [
+  { id: "baseline", title: "기준선(안정 시 심박)",
+    text: "사람마다 평상시 심박이 다릅니다. 해석은 항상 '그 사람의 기준선'과 비교한 변화량으로 해야 합니다. 88 BPM이 어떤 사람에게는 평범하고 어떤 사람에게는 높은 값입니다.",
+    open: () => true },
+  { id: "arousal", title: "교감신경과 각성",
+    text: "긴장·놀람·불안은 교감신경을 활성화해 아드레날린을 분비시키고 심박을 올립니다. 이는 '거짓말'이 아니라 '각성'의 신호입니다. 슬픔·분노·운동·흥분도 같은 반응을 만듭니다.",
+    open: () => Object.keys(G.asked).some(id => QMAP[id].bpm - baseOf(QMAP[id].sid) >= 15) },
+  { id: "caffeine", title: "카페인의 영향",
+    text: "카페인은 아데노신 수용체를 막고 교감신경을 자극해 안정 시 심박과 혈압을 올릴 수 있습니다. 섭취량·내성에 따라 효과가 크게 다릅니다.",
+    open: () => !!G.asked.j1 },
+  { id: "stress", title: "스트레스의 원인은 하나가 아니다",
+    text: "심박이 오른 원인이 '범행'인지 '다른 비밀·불안·억울함'인지 심박 자료만으로는 구분할 수 없습니다. 같은 수치도 질문의 주제와 상황을 함께 봐야 합니다.",
+    open: () => !!(G.asked.s2 || G.asked.d2) },
+  { id: "blunted", title: "베타차단제와 둔해진 반응",
+    text: "베타차단제는 아드레날린이 심장의 β수용체에 작용하는 것을 막아 심박과 떨림을 줄입니다. 약을 복용 중이면 긴장해도 심박이 거의 오르지 않을 수 있어, '반응 없음'을 결백의 증거로 삼으면 안 됩니다.",
+    open: () => !!(G.asked.c3 || G.evidence.e7) },
+  { id: "limits", title: "폴리그래프의 한계",
+    text: "이른바 '거짓말탐지기'는 심박·호흡·피부전도 같은 각성 지표를 측정할 뿐 거짓 자체를 측정하지 못합니다. 그래서 과학계에서는 증거 능력에 신중합니다. 수사에서는 생체 신호를 '단서의 방향'으로만 쓰고 물증으로 검증해야 합니다.",
+    open: () => Object.keys(G.asked).length >= 6 }
+];
 
-    measurementId:
-      "G-CRXKR21KW0"
+/* ========== 상태 ========== */
+let G = null;
+let tab = "ev";
 
-  };
+const fresh = () => ({ ap: AP_MAX, asked: {}, order: [], evidence: {}, sel: "jihun", done: false });
+const baseOf = (sid) => SUSPECTS.find(s => s.id === sid).base;
+const suspectOf = (sid) => SUSPECTS.find(s => s.id === sid);
 
+function storeKey(){ return "simbak_v1_" + (currentUser ? currentUser.uid : "guest"); }
+function loadSave(){ try { return JSON.parse(localStorage.getItem(storeKey())) || {}; } catch (e) { return {}; } }
+function persist(extra){
+  try {
+    const cur = loadSave();
+    const next = Object.assign(cur, { progress: G }, extra || {});
+    localStorage.setItem(storeKey(), JSON.stringify(next));
+  } catch (e) { /* 저장 불가 환경 무시 */ }
+}
 
+/* ========== 화면 전환 ========== */
+window.goHome = function () {
+  $("game").classList.remove("show");
+  $("hero").style.display = "";
+  monRunning = false;
+  window.scrollTo(0, 0);
+  updateHomeButton();
+};
 
-  /* Firebase 시작 */
+window.startGame = function () {
+  $("hero").style.display = "none";
+  $("game").classList.add("show");
+  window.scrollTo(0, 0);
 
-  const app =
-    initializeApp(firebaseConfig);
+  const s = loadSave();
+  let isNew = true;
+  if (s.progress && !s.progress.done && (Object.keys(s.progress.asked).length + Object.keys(s.progress.evidence).length) > 0) {
+    if (confirm("저장된 수사 기록이 있습니다. 이어서 진행할까요?\n(취소하면 새 수사를 시작합니다)")) { G = s.progress; isNew = false; }
+    else G = fresh();
+  } else G = fresh();
 
+  tab = "ev";
+  setupMonitor();
+  renderAll();
+  renderGuestNote();
+  if (isNew) { persist(); openBrief(); }
+};
 
-  const auth =
-    getAuth(app);
+function renderGuestNote(){
+  $("guestNote").textContent = currentUser
+    ? `${currentUser.displayName || "사용자"}님의 수사 진행 상황이 이 브라우저에 자동 저장됩니다.`
+    : "게스트 모드: 진행 상황이 이 브라우저에 자동 저장됩니다. 로그인하면 계정별로 기록이 분리됩니다.";
+}
 
+/* ========== 렌더링 ========== */
+function renderAll(){ renderTop(); renderSuspects(); renderInterview(); renderTab(); }
 
-  const provider =
-    new GoogleAuthProvider();
+function renderTop(){
+  let h = "";
+  for (let i = 0; i < AP_MAX; i++) h += `<div class="ap-pip ${i < G.ap ? "" : "off"}"></div>`;
+  $("apBar").innerHTML = h;
+  $("apText").textContent = `${G.ap}/${AP_MAX}`;
+}
 
+function lastBpmOf(sid){
+  for (let i = G.order.length - 1; i >= 0; i--) { const q = QMAP[G.order[i]]; if (q.sid === sid) return q.bpm; }
+  return null;
+}
 
-  let currentUser =
-    null;
+function renderSuspects(){
+  $("suspectList").innerHTML = SUSPECTS.map(s => {
+    const lb = lastBpmOf(s.id);
+    let meta = `기준선 ${s.base} BPM`;
+    if (lb !== null) {
+      const d = lb - s.base;
+      meta += ` · 최근 <span class="${d >= 25 ? "big" : d >= 15 ? "up" : ""}">${lb} (${d >= 0 ? "+" : ""}${d})</span>`;
+    }
+    return `<button class="s-card ${G.sel === s.id ? "active" : ""}" onclick="selectSuspect('${s.id}')">
+      <div class="s-avatar">${s.ini}</div>
+      <div><div class="s-name">${s.name}</div><div class="s-role">${s.role}</div><div class="s-meta">${meta}</div></div>
+    </button>`;
+  }).join("");
+}
 
+function renderInterview(){
+  const s = suspectOf(G.sel);
+  $("ivName").textContent = s.name;
+  $("ivRole").textContent = s.role;
+  $("ivBase").textContent = `안정 시 심박 ${s.base} BPM`;
 
+  // 대화 로그
+  const logs = G.order.filter(id => QMAP[id].sid === s.id);
+  $("log").innerHTML = logs.map(id => {
+    const q = QMAP[id], d = q.bpm - s.base;
+    return `<div class="bub q">${q.q}</div>
+            <div class="bub a">${q.a}<span class="d">심박 ${s.base} → ${q.bpm} BPM (${d >= 0 ? "+" : ""}${d})</span></div>`;
+  }).join("");
+  const lg = $("log"); lg.scrollTop = lg.scrollHeight;
 
-  provider.setCustomParameters({
+  // 질문 버튼
+  $("qs").innerHTML = QUESTIONS[s.id].map(q => {
+    const done = !!G.asked[q.id];
+    const dis = done || G.ap < 1 || G.done;
+    return `<button class="qbtn" ${dis ? "disabled" : ""} onclick="ask('${q.id}')"><span>${done ? "✓ " : ""}${q.q}</span><span class="c">${done ? "완료" : "1pt"}</span></button>`;
+  }).join("");
 
-    prompt:
-      "select_account"
+  // 모니터 대기 상태
+  const last = lastBpmOf(s.id);
+  mon.target = s.base;
+  if (!mon.started) { mon.bpm = s.base; mon.started = true; }
+  const lastQ = [...G.order].reverse().map(id => QMAP[id]).find(q => q.sid === s.id);
+  $("aiText").textContent = lastQ ? lastQ.ai : "질문을 선택하면 용의자의 심박 반응과 AI 분석이 표시됩니다. AI는 반응을 설명할 뿐, 범인을 알려주지 않습니다.";
+}
 
+window.selectSuspect = function (sid) {
+  G.sel = sid; persist();
+  renderSuspects(); renderInterview();
+};
+
+let reactTimer = null;
+window.ask = function (qid) {
+  if (G.ap < 1 || G.asked[qid]) return;
+  const q = QMAP[qid], s = suspectOf(q.sid);
+  G.ap -= 1; G.asked[qid] = true; G.order.push(qid);
+  persist();
+
+  // 심박 반응
+  mon.target = q.bpm;
+  clearTimeout(reactTimer);
+  reactTimer = setTimeout(() => { mon.target = s.base + Math.round((q.bpm - s.base) * 0.25); }, 4500);
+  setTimeout(() => { if (G.sel === s.id) mon.target = s.base; }, 9000);
+
+  renderTop(); renderSuspects(); renderInterview(); renderTab();
+};
+
+/* ========== 오른쪽 탭 ========== */
+window.setTab = function (t) {
+  tab = t;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  renderTab();
+};
+
+function renderTab(){
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const body = $("tabBody");
+
+  if (tab === "ev") {
+    body.innerHTML = EVIDENCE.map(e => {
+      const op = !!G.evidence[e.id];
+      return `<div class="ev ${op ? "opened" : ""}">
+        <div class="h"><div class="tt">${e.title}</div>
+        ${op ? `<span class="tag" style="background:rgba(57,190,168,.12);color:#55d7c1">열람</span>`
+             : `<button class="open" ${G.ap < 1 || G.done ? "disabled" : ""} onclick="openEv('${e.id}')">열람 1pt</button>`}</div>
+        ${op ? `<div class="bd">${e.body}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+
+  else if (tab === "notes") {
+    const items = buildNotes();
+    body.innerHTML = items.length ? items.map(n => `
+      <div class="ev opened"><div class="h"><div class="tt">${n.title}${n.flag ? `<span class="tag">${n.flag}</span>` : ""}</div></div>
+      <div class="bd">${n.body}</div></div>`).join("")
+      : `<div class="empty">아직 수집한 자료가 없습니다. 심문하거나 증거를 열람하면 이곳에 정리됩니다.</div>`;
+  }
+
+  else {
+    body.innerHTML = SCIENCE.map(c => {
+      const ok = c.open();
+      return `<div class="sci ${ok ? "" : "lock"}"><div class="tt">${ok ? "" : "🔒 "}${c.title}</div>
+        <div class="bd">${ok ? c.text : "수사를 진행하면 해금됩니다."}</div></div>`;
+    }).join("");
+  }
+}
+
+window.openEv = function (id) {
+  if (G.ap < 1 || G.evidence[id]) return;
+  G.ap -= 1; G.evidence[id] = true; persist();
+  renderTop(); renderTab(); renderInterview();
+};
+
+function buildNotes(){
+  const out = [];
+  EVIDENCE.forEach(e => { if (G.evidence[e.id]) out.push({ key: "e_" + e.id, kind: "물증", title: e.title, body: e.body, w: e.w }); });
+  G.order.forEach(id => {
+    const q = QMAP[id], s = suspectOf(q.sid), d = q.bpm - s.base;
+    out.push({
+      key: "r_" + id, kind: "심문",
+      title: `${s.name} 진술`,
+      body: `Q. ${q.q}<br>A. ${q.a}<br><span style="color:#728087">심박 ${s.base}→${q.bpm} (${d >= 0 ? "+" : ""}${d})</span>`,
+      flag: d >= 15 ? "심박 상승" : "", w: q.w
+    });
   });
+  return out;
+}
 
+/* ==========================================================
+   심전도 모니터 (Canvas)
+========================================================== */
+const mon = { bpm: 80, target: 80, phase: 0, buf: [], w: 0, h: 0, started: false, shown: 0, lastNum: 0 };
+let monRunning = false, lastTs = 0, simT = 0;
 
+function setupMonitor(){
+  const cv = $("ecg");
+  const r = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.max(1, r.width * dpr);
+  cv.height = Math.max(1, r.height * dpr);
+  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+  mon.w = r.width; mon.h = r.height;
+  mon.buf = [];
+  if (!monRunning) { monRunning = true; lastTs = 0; requestAnimationFrame(monLoop); }
+}
+window.addEventListener("resize", () => { if ($("game").classList.contains("show")) setupMonitor(); });
 
-  /* ========================================
-     로그인 모달
-  ======================================== */
+const gau = (x, mu, s, a) => a * Math.exp(-((x - mu) * (x - mu)) / (2 * s * s));
+function wave(p){
+  return gau(p, 0.12, 0.025, 0.14) + gau(p, 0.245, 0.008, -0.16) + gau(p, 0.265, 0.012, 1.0)
+       + gau(p, 0.29, 0.010, -0.26) + gau(p, 0.52, 0.045, 0.26);
+}
 
-  window.openLogin =
-    function () {
+function monLoop(ts){
+  if (!monRunning) return;
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
 
-      document
-        .getElementById(
-          "loginOverlay"
-        )
-        .classList
-        .add("show");
+  // BPM 부드럽게 이동 + 약간의 변동
+  mon.bpm += (mon.target - mon.bpm) * Math.min(1, dt * 1.1);
 
-    };
-
-
-
-  window.closeLogin =
-    function () {
-
-      document
-        .getElementById(
-          "loginOverlay"
-        )
-        .classList
-        .remove("show");
-
-
-      hideLoginError();
-
-    };
-
-
-
-  /* ========================================
-     오류
-  ======================================== */
-
-  function showLoginError(message) {
-
-    const box =
-      document.getElementById(
-        "loginError"
-      );
-
-
-    box.textContent =
-      message;
-
-
-    box.style.display =
-      "block";
-
+  const rate = 100; // 초당 샘플
+  const need = Math.round(dt * rate);
+  const maxLen = Math.ceil(mon.w / 2) + 2;
+  for (let i = 0; i < need; i++) {
+    mon.phase += (1 / rate) * (mon.bpm / 60);
+    if (mon.phase >= 1) mon.phase -= 1;
+    mon.buf.push(wave(mon.phase) + (Math.random() - 0.5) * 0.015);
+    if (mon.buf.length > maxLen) mon.buf.shift();
   }
 
+  draw();
 
+  // 숫자/칩 갱신
+  simT += dt;
+  if (simT > 0.35) {
+    simT = 0;
+    const shown = Math.round(mon.bpm + (Math.random() - 0.5) * 1.6);
+    $("bigBpm").innerHTML = `${shown}<small>BPM</small>`;
+    const base = baseOf(G ? G.sel : "jihun");
+    const d = shown - base;
+    const chip = $("chip");
+    chip.className = "ecg-chip" + (d >= 25 ? " big" : d >= 12 ? " up" : "");
+    chip.textContent = d >= 25 ? `급상승 +${d}` : d >= 12 ? `상승 +${d}` : d <= -5 ? `${d}` : "안정";
+    $("bigBpm").style.color = d >= 25 ? "#ff7b7b" : d >= 12 ? "#f0b94a" : "#43d4bb";
+  }
+  requestAnimationFrame(monLoop);
+}
 
-  function hideLoginError() {
+function draw(){
+  const cv = $("ecg"), cx = cv.getContext("2d");
+  const w = mon.w, h = mon.h;
+  cx.clearRect(0, 0, w, h);
+  const d = mon.bpm - baseOf(G ? G.sel : "jihun");
+  const col = d >= 25 ? "#ff7b7b" : d >= 12 ? "#f0b94a" : "#42d4bc";
+  cx.strokeStyle = col; cx.lineWidth = 2.2; cx.lineJoin = "round"; cx.lineCap = "round";
+  cx.shadowColor = col; cx.shadowBlur = 6;
+  cx.beginPath();
+  const n = mon.buf.length, base = h * 0.68, amp = h * 0.5;
+  for (let i = 0; i < n; i++) {
+    const x = w - (n - i) * 2;
+    const y = base - mon.buf[i] * amp;
+    if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+  }
+  cx.stroke();
+}
 
-    const box =
-      document.getElementById(
-        "loginError"
-      );
+/* ==========================================================
+   최종 추리
+========================================================== */
+let pickS = null, pickE = [];
 
+window.openAccuse = function () {
+  pickS = null; pickE = [];
+  $("accuseMsg").textContent = "";
+  $("pickSuspect").innerHTML = SUSPECTS.map(s => `<button class="pick" data-s="${s.id}" onclick="pickSuspect('${s.id}')">${s.name}<br><span style="font-weight:500;font-size:11px;color:#728087">${s.role}</span></button>`).join("");
+  const notes = buildNotes();
+  $("pickEvidence").innerHTML = notes.length ? notes.map(n => `
+    <label class="chk" data-k="${n.key}"><input type="checkbox" onchange="toggleE('${n.key}', this)">
+    <div><b>[${n.kind}] ${n.title}</b>${n.body}</div></label>`).join("")
+    : `<div class="empty">수집한 자료가 없습니다. 먼저 수사를 진행하세요.</div>`;
+  $("accuseOverlay").classList.add("show");
+};
 
-    box.style.display =
-      "none";
+window.pickSuspect = function (id) {
+  pickS = id;
+  document.querySelectorAll("#pickSuspect .pick").forEach(b => b.classList.toggle("on", b.dataset.s === id));
+};
 
+window.toggleE = function (key, el) {
+  const lab = el.closest(".chk");
+  if (el.checked) {
+    if (pickE.length >= 4) { el.checked = false; $("accuseMsg").textContent = "근거는 최대 4개까지 고를 수 있습니다."; return; }
+    pickE.push(key); lab.classList.add("on");
+  } else {
+    pickE = pickE.filter(k => k !== key); lab.classList.remove("on");
+  }
+  $("accuseMsg").textContent = "";
+};
+
+window.submitAccuse = function () {
+  if (!pickS) { $("accuseMsg").textContent = "범인을 먼저 지목하세요."; return; }
+  if (pickE.length < 1) { $("accuseMsg").textContent = "근거를 1개 이상 선택하세요."; return; }
+  if (!confirm("이 추리로 사건을 종결할까요? 제출 후에는 수정할 수 없습니다.")) return;
+
+  const notes = buildNotes();
+  const chosen = pickE.map(k => notes.find(n => n.key === k)).filter(Boolean);
+  const correct = pickS === "chaerin";
+  const reasoning = Math.max(0, Math.min(45, chosen.reduce((a, n) => a + n.w, 0)));
+  let score, rank;
+  if (correct) {
+    score = Math.min(100, 40 + reasoning + Math.min(G.ap, 15));
+    rank = score >= 90 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C";
+  } else {
+    score = Math.min(30, 10 + G.ap);
+    rank = "D";
   }
 
-
-
-  /* ========================================
-     Google 로그인
-  ======================================== */
-
-  window.googleLogin =
-    async function () {
-
-      hideLoginError();
-
-
-      const button =
-        document.getElementById(
-          "googleLoginButton"
-        );
-
-
-      button.disabled =
-        true;
-
-
-      button.textContent =
-        "로그인 중...";
-
-
-      try {
-
-        const result =
-          await signInWithPopup(
-            auth,
-            provider
-          );
-
-
-        currentUser =
-          result.user;
-
-
-        closeLogin();
-
-      }
-
-
-      catch (error) {
-
-        console.error(
-          "Firebase 로그인 오류:",
-          error
-        );
-
-
-        if (
-          error.code ===
-          "auth/popup-closed-by-user"
-        ) {
-
-          showLoginError(
-            "Google 로그인 창이 닫혔습니다."
-          );
-
-        }
-
-
-        else if (
-          error.code ===
-          "auth/popup-blocked"
-        ) {
-
-          showLoginError(
-            "브라우저가 로그인 팝업을 차단했습니다."
-          );
-
-        }
-
-
-        else if (
-          error.code ===
-          "auth/unauthorized-domain"
-        ) {
-
-          showLoginError(
-            "현재 GitHub Pages 주소가 Firebase 승인된 도메인에 등록되어 있지 않습니다."
-          );
-
-        }
-
-
-        else {
-
-          showLoginError(
-            "로그인 중 오류가 발생했습니다."
-          );
-
-        }
-
-      }
-
-
-      finally {
-
-        button.disabled =
-          false;
-
-
-        button.innerHTML = `
-
-          <span class="google-symbol">
-            G
-          </span>
-
-          Google 계정으로 계속하기
-
-        `;
-
-      }
-
-    };
-
-
-
-  /* ========================================
-     로그아웃
-  ======================================== */
-
-  window.googleLogout =
-    async function () {
-
-      try {
-
-        await signOut(auth);
-
-      }
-
-      catch (error) {
-
-        console.error(
-          error
-        );
-
-      }
-
-    };
-
-
-
-  /* ========================================
-     로그인 상태 감지
-  ======================================== */
-
-  onAuthStateChanged(
-    auth,
-
-    function (user) {
-
-      currentUser =
-        user;
-
-
-      const authButton =
-        document.getElementById(
-          "authButton"
-        );
-
-
-      const saveButton =
-        document.getElementById(
-          "saveLoginButton"
-        );
-
-
-
-      /* 로그인 상태 */
-
-      if (user) {
-
-        authButton.innerHTML =
-          "";
-
-
-        if (user.photoURL) {
-
-          const image =
-            document.createElement(
-              "img"
-            );
-
-
-          image.src =
-            user.photoURL;
-
-
-          image.alt =
-            "프로필";
-
-
-          image.className =
-            "profile-image";
-
-
-          authButton.appendChild(
-            image
-          );
-
-        }
-
-
-
-        const userName =
-          document.createElement(
-            "span"
-          );
-
-
-        userName.className =
-          "login-text";
-
-
-        userName.textContent =
-          user.displayName ||
-          "사용자";
-
-
-        authButton.appendChild(
-          userName
-        );
-
-
-
-        authButton.onclick =
-          function () {
-
-            const logout =
-              confirm(
-                `${user.displayName || "사용자"}님으로 로그인되어 있습니다.\n로그아웃하시겠습니까?`
-              );
-
-
-            if (logout) {
-
-              googleLogout();
-
-            }
-
-          };
-
-
-
-        saveButton.textContent =
-          "수사 기록 저장 준비 완료";
-
-
-        saveButton.onclick =
-          function () {
-
-            alert(
-              `${user.displayName || "사용자"}님의 계정으로 수사 기록을 저장할 수 있습니다.`
-            );
-
-          };
-
-      }
-
-
-
-      /* 로그아웃 상태 */
-
-      else {
-
-        authButton.innerHTML =
-          "";
-
-
-        const google =
-          document.createElement(
-            "span"
-          );
-
-
-        google.className =
-          "google-symbol";
-
-
-        google.textContent =
-          "G";
-
-
-        const text =
-          document.createElement(
-            "span"
-          );
-
-
-        text.className =
-          "login-text";
-
-
-        text.textContent =
-          "Google로 로그인";
-
-
-        authButton.append(
-          google,
-          text
-        );
-
-
-        authButton.onclick =
-          openLogin;
-
-
-        saveButton.textContent =
-          "로그인하고 수사 기록 저장";
-
-
-        saveButton.onclick =
-          openLogin;
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ========================================
-     로그인 팝업 바깥 누르면 닫기
-  ======================================== */
-
-  const overlay =
-    document.getElementById(
-      "loginOverlay"
-    );
-
-
-  overlay.addEventListener(
-    "click",
-
-    function (event) {
-
-      if (
-        event.target ===
-        overlay
-      ) {
-
-        closeLogin();
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ESC */
-
-  document.addEventListener(
-    "keydown",
-
-    function (event) {
-
-      if (
-        event.key ===
-        "Escape"
-      ) {
-
-        closeLogin();
-
-      }
-
-    }
-
-  );
-
-
-
-  /* ========================================
-     게임 시작
-  ======================================== */
-
-  window.startGame =
-    function () {
-
-      if (!currentUser) {
-
-        const loginFirst =
-          confirm(
-            "로그인하면 사건 진행 상황을 저장할 수 있습니다.\n먼저 로그인하시겠습니까?"
-          );
-
-
-        if (loginFirst) {
-
-          openLogin();
-
-          return;
-
-        }
-
-      }
-
-
-      alert(
-        "현재 메인 화면까지 제작되었습니다.\n다음 단계에서 실제 추리게임 화면을 연결하면 됩니다."
-      );
-
-    };
-
-
-
-  /* ========================================
-     심박수 숫자 움직이기
-  ======================================== */
-
-  const bpmNumber =
-    document.getElementById(
-      "bpmNumber"
-    );
-
-
-  const currentBpm =
-    document.getElementById(
-      "currentBpm"
-    );
-
-
-  const changeBpm =
-    document.getElementById(
-      "changeBpm"
-    );
-
-
-  setInterval(
-    function () {
-
-      const bpm =
-        Math.floor(
-          Math.random() * 7
-        ) + 79;
-
-
-      bpmNumber.textContent =
-        bpm;
-
-
-      currentBpm.textContent =
-        bpm + " BPM";
-
-
-      const difference =
-        bpm - 71;
-
-
-      changeBpm.textContent =
-        difference >= 0
-        ? "+" + difference
-        : difference;
-
-    },
-
-    1800
-  );
-
-
+  G.done = true;
+  const save = loadSave();
+  const best = save.best && save.best.score >= score ? save.best : { score, rank };
+  persist({ best, last: { score, rank, correct } });
+  closeModal("accuseOverlay");
+  showResult({ correct, score, rank, chosen });
+  updateHomeButton();
+};
+
+function showResult(r){
+  const fb = r.chosen.map(n => {
+    const cls = n.w >= 10 ? "g" : n.w > 0 ? "m" : n.w === 0 ? "m" : "b";
+    const lab = n.w >= 10 ? "핵심 근거" : n.w > 0 ? "보조 근거" : n.w === 0 ? "판단에 영향 없음" : "오해 소지 — 심박/무관한 자료";
+    return `<div class="fb ${cls}"><b>${n.title}</b> · ${lab}</div>`;
+  }).join("");
+
+  const truth = `
+    <b>범인은 윤채린입니다.</b><br>
+    채린은 지난주 오지훈의 출입카드를 재발급 처리하면서 <b>구 카드를 비활성화하지 않았고</b>, 01:52에 드라이아이스를 불출해 저온 운반을 준비한 뒤, 그 구 카드로 02:14에 B동에 들어가 냉동고(02:16)에서 HX-7을 반출했습니다. 오지훈은 같은 시각 편의점 CCTV와 결제 기록으로 알리바이가 확인됩니다. 한서진과 강도윤도 교통카드·접속 기록으로 현장에 없었습니다.`;
+
+  const sci = `
+    <div class="sec-t">심박 데이터가 왜 함정이었을까?</div>
+    <div class="fb m"><b>오지훈</b> — 기준선이 높은 데다 카페인을 과다 섭취해 상승한 것이었습니다.</div>
+    <div class="fb m"><b>한서진·강도윤</b> — 큰 상승의 원인은 도난이 아니라 각각 규정 위반과 연구비 감사 걱정이었습니다.</div>
+    <div class="fb m"><b>윤채린</b> — 베타차단제로 교감신경 반응이 억제되어 심박이 거의 변하지 않았습니다.</div>
+    <div class="fb g">결론: 심박은 '거짓'이 아니라 '각성'을 보여줍니다. 가장 큰 반응을 보인 사람이 범인이 아니었고, 가장 침착한 사람이 범인이었습니다. 반응은 단서의 방향일 뿐, 결정은 물증으로 하세요.</div>`;
+
+  $("resultBody").innerHTML = `
+    <div class="case-label">CASE FILE 001 · RESULT</div>
+    <h2 style="margin:6px 0 14px">${r.correct ? "사건 해결" : "사건 미해결"}</h2>
+    <div style="display:flex;align-items:center;gap:24px;margin-bottom:12px">
+      <div class="rank">${r.rank}</div>
+      <div><div style="font-size:26px;font-weight:800">${r.score}점</div>
+      <div class="score-line">${r.correct ? "범인을 정확히 지목했습니다." : "지목한 용의자는 범인이 아니었습니다."} 남은 수사 포인트 ${G.ap}</div></div>
+    </div>
+    <div class="modal-scroll">
+      <div class="sec-t">제출한 근거 평가</div>${fb}
+      <div class="sec-t">사건의 진실</div><div class="truth">${truth}</div>
+      ${sci}
+    </div>
+    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="start-button" onclick="retry()">다시 수사하기</button>
+      <button class="secondary-button" onclick="closeModal('resultOverlay');goHome()">홈으로</button>
+    </div>
+    <div class="guest-note" style="text-align:left">${currentUser ? "기록이 이 계정으로 저장되었습니다." : "로그인하면 기록을 계정별로 저장할 수 있습니다."}</div>`;
+  $("resultOverlay").classList.add("show");
+}
+
+window.retry = function () {
+  closeModal("resultOverlay");
+  G = fresh(); persist();
+  mon.started = false;
+  renderAll();
+  openBrief();
+};
+
+onUser(null);
+(async function initFirebase(){
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js");
+    const authMod = await import("https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js");
+    const fbApp = appMod.initializeApp(firebaseConfig);
+    auth = authMod.getAuth(fbApp);
+    provider = new authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    signInWithPopup = authMod.signInWithPopup;
+    signOut = authMod.signOut;
+    authMod.onAuthStateChanged(auth, onUser);
+  } catch (e) {
+    console.warn("Firebase 로드 실패 - 게스트 모드로 동작합니다.", e);
+  }
+})();
 </script>
-
 
 </body>
 </html>
