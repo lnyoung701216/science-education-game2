@@ -138,6 +138,29 @@ h1 span{color:#46d0b9}
 .ai-box{margin-top:12px;padding:14px 15px;border-radius:12px;background:rgba(57,190,168,.06);border:1px solid rgba(57,190,168,.14);min-height:70px}
 .ai-box .t{font-size:11px;font-weight:800;color:#55d2bd;margin-bottom:6px}
 .ai-box .x{font-size:12.5px;color:#9aa8ae;line-height:1.7;word-break:keep-all}
+.ai-tutor{margin-top:12px;padding:14px 15px;border-radius:12px;background:rgba(91,137,207,.07);border:1px solid rgba(91,137,207,.2)}
+.ai-tutor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.ai-tutor-title{font-size:11px;font-weight:850;color:#9abcf0;letter-spacing:.2px}
+.ai-tutor-tag{font-size:9px;color:#7f9ac0;border:1px solid rgba(127,154,192,.28);border-radius:20px;padding:4px 7px;white-space:nowrap}
+.ai-tutor-text{min-height:48px;color:#c0ccd8;font-size:12px;line-height:1.8;word-break:keep-all}
+.ai-tutor-meta{margin-top:9px;color:#71859e;font-size:10px;line-height:1.5}
+.ai-tutor-button{margin-top:11px;padding:8px 12px;border:1px solid rgba(126,165,220,.32);border-radius:8px;background:rgba(91,137,207,.13);color:#b7d0f5;font-size:11px;font-weight:800;cursor:pointer}
+.ai-tutor-button:hover{background:rgba(91,137,207,.22)}
+
+/* ===== AI 사건 추론 패널 ===== */
+.ai-reasoner{margin-top:12px;padding:15px;border-radius:13px;background:rgba(56,190,168,.065);border:1px solid rgba(56,190,168,.24)}
+.ai-reasoner-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.ai-reasoner-title{font-size:12px;font-weight:900;color:#65ddc7}
+.ai-reasoner-tag{font-size:9px;color:#8bcfc2;border:1px solid rgba(101,221,199,.25);border-radius:20px;padding:4px 7px;white-space:nowrap}
+.ai-reasoner-summary{font-size:12px;line-height:1.8;color:#d2e5e1;white-space:pre-line;word-break:keep-all}
+.ai-reasoner-button{margin-top:11px;padding:9px 13px;border:1px solid rgba(72,208,183,.35);border-radius:8px;background:rgba(57,190,168,.14);color:#8ce6d5;font-size:11px;font-weight:850;cursor:pointer}
+.ai-reasoner-button:hover{background:rgba(57,190,168,.23)}
+.ai-reasoner-details{display:grid;gap:8px;margin-top:12px}
+.ai-reasoner-item{padding:10px 11px;border-radius:9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.ai-reasoner-item b{display:block;color:#e4f5f1;font-size:11px;margin-bottom:4px}
+.ai-reasoner-item p{color:#9fb3b0;font-size:11px;line-height:1.7;word-break:keep-all}
+.ai-reasoner-status{display:inline-block;margin:0 5px 5px 0;padding:3px 7px;border-radius:20px;background:rgba(255,255,255,.07);color:#b9c9c6;font-size:9px}
+
 .log{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding-right:4px}
 .bub{max-width:88%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;word-break:keep-all;animation:fadeUp .35s}
 .bub.q{align-self:flex-end;background:rgba(57,190,168,.14);border:1px solid rgba(57,190,168,.25);color:#d9f5ef}
@@ -186,7 +209,7 @@ h1 span{color:#46d0b9}
 .truth{padding:14px;border-radius:12px;background:rgba(57,190,168,.07);border:1px solid rgba(57,190,168,.18);font-size:13px;line-height:1.8;color:#b9c6ca;word-break:keep-all}
 .guest-note{font-size:11px;color:#65747b;margin-top:12px;text-align:center}
 
-/* ===== 반응형 ===== */
+/* ===== 반응형 ===== /
 @media(max-width:1180px){
  .g-grid{grid-template-columns:230px minmax(0,1fr)}
  .side{grid-column:1/-1}
@@ -218,6 +241,127 @@ h1 span{color:#46d0b9}
  .login-modal{padding:34px 22px}
  .login-modal.wide{padding:28px 18px}
 }
+/ 수사 화면과 접근성 /
+:root{color-scheme:dark}
+[hidden]{display:none!important}
+body{word-break:keep-all;overflow-wrap:anywhere}
+body:has(.login-overlay.show){overflow:hidden}
+button:focus-visible,a:focus-visible,summary:focus-visible,.pointed{outline:2px solid #a5e7ff!important;outline-offset:2px}
+button{word-break:keep-all}
+button:disabled{cursor:not-allowed}
+#localStatus,.guest-note,.ai-tutor-meta,.s-role,.s-meta,.iv-head .rl,.bub .d,.empty,.score-line,.case-label,.feature-text,.data-name,.clue-label,.clue-text,.login-modal p,.login-small,.panel h3,.sec-t{color:#9daaaf!important}
+#localStatus{font-size:12px;margin:14px 0;line-height:1.65}
+.features{margin-top:30px}
+.header-right{gap:24px}
+h1{font-size:clamp(44px,4.8vw,74px);line-height:1.15}
+.hero>:not(.grid-bg),.g-grid>,.s-card>,.ap-wrap,.iv-head,.panel{min-width:0}
+.ecg-hud .lb,.ecg-hud .nb small,.bpm-label,.bpm-unit{color:#80aba4}
+.ai-box .x,.ai-reasoner-summary,.ai-tutor-text,.ai-reasoner-item p,.sci .bd,.ev .bd,.ai-analysis-text{font-size:13px;color:#bbcad0}
+.ai-tutor-text{color:#dfecff}
+.ai-tutor-head,.ai-reasoner-head,.g-actions,.end-buttons,.word-row,.result-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ai-tutor-head{gap:6px}.ai-tutor-title,.ai-reasoner-title,.ai-box .t,.ai-tutor-button,.ai-reasoner-button,.ai-reasoner-item b{font-size:13px}
+.ai-tutor-meta,#guestNote,.s-meta,.ai-tutor-tag,.ai-reasoner-tag{font-size:11.5px}
+.ai-tutor-tag{padding:3px 7px;color:#b9d8ff}
+.ai-tutor-button,.ai-reasoner-button,.ev .open,.tab{min-height:36px}
+.ai-tutor-button{width:100%;background:#2b4461;color:#e3efff}
+#hintAction{background:none;border:0;padding:0;font-weight:600;text-align:left;color:#add4ff;font-size:12px;line-height:1.6}
+#mathView{margin-top:11px;font-size:12px;color:#adc4dc;line-height:1.65}
+#mathView summary{cursor:pointer}
+#mathBody p{margin-top:8px}
+.word-row{gap:4px;padding:7px 0;border-bottom:1px solid #344354;font-size:11px}
+.word-row span{background:#1f2c3d;padding:2px 4px;border-radius:4px}
+.word-row .winner{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.result-top{gap:22px;margin:12px 0 14px}.result-top h2{margin-bottom:4px}
+.result-top .score-line{margin-bottom:0}
+.end-buttons{margin-top:16px}
+#emptyAP{font-size:13px;border:1px solid #8a7646;background:#393426;color:#ffe2a8;margin-bottom:14px;border-radius:10px;padding:10px 14px}
+#mobileBar,.phone-link{display:none}
+#suspectList .s-card span span{display:block}
+.s-bpm{display:inline!important}
+.qbtn{line-height:1.5;align-items:center}
+.qbtn.selected{background:#1b302f;border-color:#30544e}
+.ord{color:#7ca9a6;font-size:10px;font-weight:600;margin-right:9px;font-variant-numeric:tabular-nums}
+.file-ok{color:#61d7be;font-size:11px;white-space:nowrap}
+.ev{padding:10px 12px}.ev.opened{padding-block:13px}
+.ev .tt{line-height:1.55}.ev .bd{margin-top:6px}
+.ecg-box{height:157px}
+.bub{font-size:13px}.log:empty{display:none}
+.panel h3{letter-spacing:.4px;font-size:14px}
+.tab-body{max-height:min(76vh,825px);scrollbar-color:#3d545c transparent;scrollbar-width:thin;padding:3px}
+.login-modal.wide .modal-scroll{max-height:min(57dvh,630px)}
+.login-overlay{padding:14px}
+.login-modal.wide p{font-size:14px;color:#bdd0d5!important}
+.login-modal.wide h2{padding-right:15px}
+.sec-t{letter-spacing:.25px;font-size:13px}
+.fb,.chk{font-size:13px;line-height:1.65}
+.g-grid{grid-template-columns:minmax(235px,22%) minmax(0,1fr) minmax(320px,29%)}
+:where(#people,#interview,#records,#guidePanel){scroll-margin:100px}
+#people:focus,#interview:focus,#records:focus,#guidePanel:focus{outline:0}
+@media(max-width:1180px){
+  .g-grid{grid-template-columns:245px minmax(0,1fr)}
+  .side{grid-column:1 / -1}
+  .phone-link{display:inline-block}
+  .g-top{gap:13px}
+}
+@media(max-width:1000px){
+  .hero{padding-top:112px;gap:55px}
+  .hero-left{max-width:610px}
+}
+@media(max-width:780px){
+  .g-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .game{padding:80px 12px 100px}
+  header{height:66px;padding:0 4%}
+  .header-right{gap:10px}
+  .g-top{padding:14px 12px;gap:12px;margin-bottom:10px}
+  .g-title{font-size:16px}.g-actions{gap:7px}
+  .ap-bar{gap:3px}.ap-pip{width:8px;height:16px}.ap-wrap{gap:9px}
+  .panel{padding:12px}
+  #suspectList{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #suspectList .s-card{min-width:0;padding:10px;gap:9px}
+  #suspectList .s-role,#suspectList .s-bpm{display:none!important}
+  .s-avatar{height:34px;width:34px;font-size:14px}
+  .s-meta{margin-top:2px}
+  .s-name{font-size:13px}.g-actions .phone-link{display:none}
+  .sm{font-size:12px!important;padding:10px 12px!important}
+  .tab-body{max-height:none}
+  .login-modal.wide .modal-scroll{max-height:52dvh}
+  .end-buttons{gap:6px}
+  .rank{font-size:52px}.result-top h2{font-size:18px}
+  .investigating #mobileBar{display:flex;position:fixed;z-index:120;bottom:0;left:0;width:100%;background:#101920f7;padding:10px 8px max(10px,env(safe-area-inset-bottom));border-top:1px solid #304149;align-items:center;justify-content:space-evenly;gap:3px}
+  #mobileBar button{font-size:12px;color:#d1dddd;border:0;border-radius:8px;padding:11px 8px;background:#1e2b34;font-weight:700;cursor:pointer}
+  #mobileBar #mobileEnd{background:#285448;color:#9bf5df}
+  #mobileBar #mobileEnd.attention{background:#55ddc8;color:#0a1b17}
+  #mobileAP{color:#77dbca;font-size:12px;font-weight:800}
+  .ai-tutor{padding:12px}
+  .ai-tutor-text{min-height:0}
+  .log{max-height:none}
+  .login-modal.wide h2{font-size:20px}
+}
+@media(max-width:620px){
+  .hero{padding:110px 5% 40px;gap:32px}
+  h1{font-size:clamp(30px,9.4vw,51px)}.description{font-size:14px}
+  .hero-buttons{margin-top:24px}
+  .hero-buttons button{width:100%}
+  .features{gap:15px}.feature-text{font-size:11px}
+  .monitor-card{padding:12px}.case-title{font-size:13px}
+  .data-row{grid-template-columns:repeat(3,1fr);gap:6px}
+  .data-card{padding:12px 3px}.data-value{font-size:13px}
+  .login-modal.wide{padding:25px 15px 20px}
+  .login-overlay{padding:9px}
+  .modal-scroll{padding-right:3px}
+}
+@media(max-width:375px){
+  .ap-bar{gap:2px}.ap-pip{width:6px}
+  .s-card .s-avatar{display:none}
+  .g-actions .sm{padding:10px 8px!important}
+  #mobileBar button{font-size:11px;padding:11px 5px}
+  .ai-reasoner-tag{display:none}
+  .g-title{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 
@@ -225,7 +369,7 @@ h1 span{color:#46d0b9}
 
 <!-- HEADER -->
 <header>
-  <div class="logo" onclick="goHome()">
+  <div class="logo" tabindex="0" role="button" onkeydown="if(event.key==='Enter')goHome()" onclick="goHome()">
     <div class="logo-mark">♡</div>
     심박 추적
   </div>
@@ -250,16 +394,16 @@ h1 span{color:#46d0b9}
     <div class="badge"><div class="badge-dot"></div>AI × 생체 데이터 × 과학 추리</div>
     <h1>심장은<br><span>무엇을 알고 있을까?</span></h1>
     <p class="description">
-      용의자의 심박수 변화와 사건 기록을 분석해 숨겨진 단서를 찾아내세요.
-      심박수 데이터와 상황별 반응을 비교하고, 인공지능의 분석을 참고해 사건의 진실을 추리하는 과학 기반 수사 게임입니다.
+      새벽 2시 16분, 연구실 냉동고가 열렸습니다. 사라진 HX-7을 마지막으로 옮긴 사람은 누구일까요? 네 사람의 진술과 기록을 대조하고 막힐 때는 RNN 수사 가이드에게 힌트를 요청하세요.
     </p>
     <div class="hero-buttons">
-      <button class="start-button" onclick="startGame()">사건 수사 시작</button>
-      <button class="secondary-button" id="saveLoginButton" onclick="openLogin()">로그인하고 수사 기록 저장</button>
+      <button class="start-button" id="begin" onclick="startGame()">사건 수사 시작</button>
+      <button class="secondary-button" id="saveLoginButton" onclick="openLogin()">Google 계정별로 기록 관리</button>
     </div>
+    <p id="localStatus"></p>
     <div class="features">
       <div><div class="feature-title">BPM</div><div class="feature-text">심박 변화 분석</div></div>
-      <div><div class="feature-title">AI</div><div class="feature-text">반응 패턴 분석</div></div>
+      <div><div class="feature-title">AI · RNN</div><div class="feature-text">수사 힌트 문장 생성</div></div>
       <div><div class="feature-title">CASE</div><div class="feature-text">과학적 추리</div></div>
     </div>
   </section>
@@ -297,7 +441,7 @@ h1 span{color:#46d0b9}
     </div>
 
     <div class="ai-analysis">
-      <div class="ai-analysis-title">◈ AI 반응 분석</div>
+      <div class="ai-analysis-title">◈ 심박 변화 해설</div>
       <div class="ai-analysis-text">
         특정 질문 이후 심박수가 평상시보다 상승했습니다. 단, 심박 변화만으로 진술의 진위를 판단할 수는 없습니다. 다른 사건 자료와 함께 분석하세요.
       </div>
@@ -320,39 +464,63 @@ h1 span{color:#46d0b9}
     </div>
     <div class="ap-wrap">수사 포인트 <div class="ap-bar" id="apBar"></div><b id="apText"></b></div>
     <div class="g-actions">
+      <button class="secondary-button sm" onclick="restartCase()">다시 시작</button>
+      <button class="secondary-button sm phone-link" onclick="jumpPanel('records')">증거실</button>
       <button class="secondary-button sm" onclick="openBrief()">사건 개요</button>
-      <button class="start-button sm" onclick="openAccuse()">최종 추리 제출</button>
+      <button class="start-button sm" id="finish" onclick="openAccuse()">최종 추리 제출</button>
     </div>
   </div>
 
+  <div hidden id="emptyAP" role="status">수사 포인트를 모두 썼어요. 수사 노트에서 근거를 검토하고 최종 추리를 제출하세요.</div>
   <div class="g-grid">
-    <aside class="panel">
+    <aside class="panel" id="people" tabindex="-1">
       <h3>용의자</h3>
       <div id="suspectList"></div>
+      <div class="ai-tutor" id="guidePanel" tabindex="-1">
+        <div class="ai-tutor-head">
+          <div class="ai-tutor-title">◈ AI 수사 가이드</div>
+          <div class="ai-tutor-tag">2층 RNN</div>
+        </div>
+        <div class="ai-tutor-text" id="aiHintText" aria-live="polite">현재까지의 질문과 확보한 증거를 바탕으로 AI가 다음 조사 방향을 제안합니다.</div>
+        <div class="ai-tutor-meta" id="aiHintMeta">게임 진행 상황에 맞는 주제를 선택한 뒤, 학습된 RNN이 한국어 문장을 생성합니다.</div>
+        <button class="ai-tutor-button" onclick="generateInvestigationHint()">AI 힌트 생성</button>
+        <button class="ai-tutor-button" hidden id="hintAction" onclick="showLead()"></button>
+        <details hidden id="mathView"><summary>RNN 계산 보기</summary><div id="mathBody"></div></details>
+      </div>
+
     </aside>
 
-    <section class="panel">
+    <section class="panel" id="interview" tabindex="-1">
       <div class="iv-head">
         <div><div class="nm" id="ivName"></div><div class="rl" id="ivRole"></div></div>
         <div class="iv-base" id="ivBase"></div>
       </div>
 
       <div class="ecg-box">
-        <div class="ecg-hud"><div class="lb">HEART RATE</div><div class="nb" id="bigBpm">--<small>BPM</small></div></div>
+        <div class="ecg-hud"><div class="lb">심박 시뮬레이션</div><div class="nb" id="bigBpm">--<small>BPM</small></div></div>
         <div class="ecg-chip" id="chip">안정</div>
         <canvas id="ecg"></canvas>
       </div>
 
       <div class="ai-box">
-        <div class="t">◈ AI 반응 분석</div>
-        <div class="x" id="aiText">질문을 선택하면 용의자의 심박 반응과 AI 분석이 표시됩니다. AI는 반응을 설명할 뿐, 범인을 알려주지 않습니다.</div>
+        <div class="t">◈ 심박 변화 해설</div>
+        <div class="x" id="aiText">심박은 질문 전후의 변화를 보여 줍니다.</div>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="qs" id="qs"></div>
+      <div class="ai-reasoner">
+        <div class="ai-reasoner-head">
+          <div class="ai-reasoner-title">◈ 진술과 기록 대조</div>
+          <div class="ai-reasoner-tag">규칙 기반</div>
+        </div>
+        <div class="ai-reasoner-summary" id="aiReasoningSummary">수집한 자료를 대조해 보세요.</div>
+        <div class="ai-reasoner-details" id="aiReasoningDetails"></div>
+        <button class="ai-reasoner-button" onclick="runCaseReasoning()">수집 자료 대조하기</button>
       </div>
 
-      <div class="log" id="log"></div>
-      <div class="qs" id="qs"></div>
     </section>
 
-    <aside class="panel side">
+    <aside class="panel side" id="records" tabindex="-1">
       <div class="tabs">
         <button class="tab active" data-tab="ev" onclick="setTab('ev')">증거실</button>
         <button class="tab" data-tab="notes" onclick="setTab('notes')">수사 노트</button>
@@ -364,13 +532,21 @@ h1 span{color:#46d0b9}
   <div class="guest-note" id="guestNote"></div>
 </section>
 
+<div id="mobileBar">
+  <span id="mobileAP"></span>
+  <button onclick="jumpPanel('people')">인물</button>
+  <button onclick="jumpPanel('interview')">심문</button>
+  <button onclick="jumpPanel('guidePanel')">힌트</button>
+  <button onclick="jumpPanel('records')">증거실</button>
+  <button id="mobileEnd" onclick="openAccuse()">최종 추리</button>
+</div>
 <!-- 로그인 팝업 -->
 <div class="login-overlay" id="loginOverlay">
   <div class="login-modal">
     <button class="close-button" onclick="closeLogin()">×</button>
     <div class="login-icon">♡</div>
     <h2>수사 기록 로그인</h2>
-    <p>Google 계정으로 로그인하면 사건 진행 상황과 분석 기록을 계정별로 저장할 수 있습니다.</p>
+    <p>로그인하면 이 브라우저에 계정별로 수사가 저장돼요. 게스트 기록은 따로 유지되며 다른 기기와 동기화되지 않아요.</p>
     <button class="google-modal-button" id="googleLoginButton" onclick="googleLogin()">
       <span class="google-symbol">G</span>
       Google 계정으로 계속하기
@@ -390,9 +566,9 @@ h1 span{color:#46d0b9}
       <p>한빛대 생명과학관 B동 3층 초저온(-80℃) 냉동고에서 신약 후보 물질 <b>HX-7</b> 샘플이 사라졌습니다. 냉동고 문은 <b>02:16</b>에 열려 <b>02:38</b>에 닫혔습니다.</p>
       <p>용의자는 4명. 당신은 <b>심박 모니터</b>를 연결한 상태로 심문하고, 증거실의 객관 기록과 대조해 범인을 찾아야 합니다.</p>
       <div class="sec-t">규칙</div>
-      <div class="fb g">수사 포인트는 <b>16점</b>. 질문 1회 = 1점, 증거 열람 1회 = 1점. 전부 조사할 수는 없습니다.</div>
-      <div class="fb m">심박수는 <b>긴장·각성의 신호</b>일 뿐 거짓말의 증거가 아닙니다. 기준선(안정 시 심박)과 비교하고, 반드시 물증으로 확인하세요.</div>
-      <div class="fb b">최종 추리에서는 범인과 함께 <b>근거 최대 4개</b>를 제출합니다. 심박만 믿고 고른 근거는 감점됩니다.</div>
+      <div class="fb g">수사 포인트는 <b>16점</b>. 질문 1회 = 1점, 증거 열람 1회 = 1점. 모두 조사할 수는 없습니다. 다시 보기, 자료 대조와 AI 힌트는 무료입니다.</div>
+      <div class="fb m">질문 전후의 <b>심박 변화</b>를 관찰하세요. 변화만으로 진술의 진위를 가릴 수 없어요. 수사 노트에서 실제 기록과 비교하세요.</div>
+      <div class="fb b">최종 추리에서는 범인과 함께 <b>근거 최대 4개</b>를 제출합니다. 인물 지목 40점, 현장 확인·물건 추적·기록 대조 각 20점입니다. 심박만으로 지목했다는 항목을 고르면 10점이 깎입니다.</div>
       <div class="sec-t">용의자</div>
       <div class="fb">오지훈(대학원생) · 한서진(박사후 연구원) · 윤채린(연구실 기술원) · 강도윤(연구책임 교수)</div>
     </div>
@@ -405,8 +581,12 @@ h1 span{color:#46d0b9}
   <div class="login-modal wide">
     <button class="close-button" onclick="closeModal('aboutOverlay')">×</button>
     <h2>프로젝트 소개</h2>
-    <p>「심박 추적」은 심박수·자율신경계·카페인·약물·스트레스 같은 생리학 개념을 추리로 배우는 과학 교육 게임입니다.</p>
-    <p>핵심 메시지: <b>심박수 변화는 거짓말이 아니라 '각성 상태'를 보여줍니다.</b> 그래서 같은 데이터도 사람과 상황에 따라 전혀 다르게 해석해야 합니다. 이 게임의 사건과 인물은 모두 허구입니다.</p>
+    <div class="modal-scroll">
+    <p>「심박 추적」은 같은 반응을 여러 방식으로 설명할 수 있다는 점을 사건 수사로 배우는 게임입니다. 사건과 인물은 허구이며 심박 수치와 파형은 게임용 모의 데이터입니다.</p>
+    <div class="fb g"><b>1. 조사 순서 읽기</b><br>2층 순환 신경망이 조사 순서를 읽고, 이미 확인한 자료와 대조할 만한 자료의 순위를 매깁니다. 153,600회의 가상 수사로 학습했습니다.</div>
+    <div class="fb g"><b>2. 한국어 힌트 쓰기</b><br>한국어 예문 378개로 학습한 또 다른 2층 RNN이 앞서 쓴 어절을 읽고 다음 어절을 예측합니다. 문장 구조와 어휘는 이 사건의 범위로 제한합니다.</div>
+    <div class="fb m"><b>어느 부분이 규칙일까요?</b><br>첫 안내, 일부 상황별 주제와 최종 점검, 자료 대조, 심박 해설, 채점은 게임 규칙과 미리 작성된 내용입니다. 심박은 범인 판단에 쓰이지 않습니다.</div>
+    <p>두 모델은 브라우저에서 실행됩니다. 조사 기록은 이 기기에 저장되고, 플레이 중 모델을 다시 훈련하지 않습니다.</p></div>
     <button class="start-button" onclick="closeModal('aboutOverlay')">닫기</button>
   </div>
 </div>
@@ -417,7 +597,7 @@ h1 span{color:#46d0b9}
     <button class="close-button" onclick="closeModal('accuseOverlay')">×</button>
     <h2>최종 추리 제출</h2>
     <div class="modal-scroll">
-      <div class="sec-t" style="margin-top:6px">1. 범인을 지목하세요</div>
+      <div class="sec-t" style="margin-top:6px">1. 범인을 지목하세요 · 제출하면 수사가 종료돼요</div>
       <div class="pick-grid" id="pickSuspect"></div>
       <div class="sec-t">2. 근거를 고르세요 (최대 4개, 수집한 자료만 표시)</div>
       <div id="pickEvidence"></div>
@@ -436,7 +616,9 @@ h1 span{color:#46d0b9}
   </div>
 </div>
 
-<script type="module">
+<script>
+(()=>{
+"use strict";
 /* Firebase는 동적으로 불러옵니다. 실패해도 게임은 정상 동작합니다. */
 const firebaseConfig = {
   apiKey: "AIzaSyBqzFs-U2JIckNvQHYDXJCuaz4yEuwlQpg",
@@ -453,7 +635,7 @@ let currentUser = null;
 const $ = (id) => document.getElementById(id);
 
 /* ========== 모달 ========== */
-window.openLogin = () => $("loginOverlay").classList.add("show");
+
 window.closeLogin = () => { $("loginOverlay").classList.remove("show"); hideLoginError(); };
 window.closeModal = (id) => $(id).classList.remove("show");
 window.openAbout = () => $("aboutOverlay").classList.add("show");
@@ -469,7 +651,7 @@ window.googleLogin = async function () {
   button.disabled = true; button.textContent = "로그인 중...";
   try {
     const result = await signInWithPopup(auth, provider);
-    currentUser = result.user;
+    // onAuthStateChanged switches the save slot after sign-in.
     closeLogin();
   } catch (error) {
     console.error("Firebase 로그인 오류:", error);
@@ -507,7 +689,7 @@ function onUser(user) {
     };
     saveButton.onclick = function () {
       const b = loadSave().best;
-      alert(b ? `${user.displayName || "사용자"}님의 최고 기록: ${b.rank} 등급 / ${b.score}점` : `${user.displayName || "사용자"}님의 계정에 수사 기록이 저장됩니다.`);
+      alert(b ? `${user.displayName || "사용자"}님의 최고 기록: ${b.rank} 등급 / ${b.score}점` : `${user.displayName || "사용자"}님의 기록은 이 브라우저에 저장됩니다.`);
     };
   } else {
     const g = document.createElement("span"); g.className = "google-symbol"; g.textContent = "G";
@@ -524,8 +706,8 @@ function updateHomeButton(){
   const sb = $("saveLoginButton");
   if (currentUser) {
     const b = loadSave().best;
-    sb.textContent = b ? `내 최고 기록 ${b.rank} (${b.score}점)` : "수사 기록 저장 준비 완료";
-  } else sb.textContent = "로그인하고 수사 기록 저장";
+    sb.textContent = b ? `내 최고 기록 ${b.rank} (${b.score}점)` : "내 수사 기록";
+  } else sb.textContent = "Google 계정별로 기록 관리";
 }
 
 $("loginOverlay").addEventListener("click", (e) => { if (e.target === $("loginOverlay")) closeLogin(); });
@@ -558,499 +740,65 @@ const QUESTIONS = {
   jihun: [
     { id: "j1", q: "어젯밤 새벽 2시 무렵 어디에 계셨나요?",
       a: "정문 앞 편의점에 야식 사러 갔었어요. 에너지 드링크 세 캔째라 가만있어도 심장이 뛰네요.",
-      bpm: 104, w: -8,
+      bpm: 104,
       ai: "기준선(88)보다 +16 상승했습니다. 다만 이 사람은 안정 시 심박이 이미 높은 편이고, 진술에 카페인 과다 섭취가 언급되었습니다. 상승의 원인을 단정하기 어렵습니다.", sci: "caffeine" },
     { id: "j2", q: "출입카드를 누군가에게 빌려준 적이 있나요?",
       a: "빌려준 적은 없어요. 대신 지난주에 잃어버려서 새로 발급받았어요.",
-      bpm: 92, w: 6,
+      bpm: 92,
       ai: "변화량 +4로 뚜렷한 반응이 없습니다. '카드 분실·재발급' 진술은 시스템 기록으로 확인할 수 있습니다." },
     { id: "j3", q: "HX-7 샘플이 없어졌다는 소식을 어떻게 들으셨나요?",
       a: "아침에 팀 단톡에서 봤어요. 저희 팀 핵심 샘플인데… 믿기지 않아요.",
-      bpm: 99, w: 0,
+      bpm: 99,
       ai: "+11 상승. 중요한 사건에 대한 질문은 누구에게나 긴장을 높일 수 있습니다." }
   ],
   seojin: [
     { id: "s1", q: "그날 밤 몇 시까지 연구실에 계셨나요?",
       a: "새벽 1시쯤 나왔어요. 그 뒤엔 곧장 집에 갔고요.",
-      bpm: 96, w: -8,
-      ai: "+28의 큰 상승이 있었습니다. 하지만 심박은 '긴장했다'는 사실만 보여줄 뿐 이유를 알려주지 않습니다. 진술을 객관 기록과 대조하세요." },
+      bpm: 96,
+      ai: "+28의 큰 상승이 있었습니다. 심박만으로는 어떤 이유로 수치가 올랐는지 알 수 없습니다. 진술을 객관 기록과 대조하세요." },
     { id: "s2", q: "허가받지 않고 한 작업이 있나요?",
       a: "…논문 마감이 급해서 허락 없이 장비를 조금 썼어요. 도난과는 상관없어요.",
-      bpm: 91, w: -8,
+      bpm: 91,
       ai: "+23 상승. 규정 위반을 털어놓는 상황 자체가 스트레스 반응을 일으킬 수 있습니다. 도난과의 연결은 확인되지 않았습니다.", sci: "stress" },
     { id: "s3", q: "HX-7을 가져간 적이 있나요?",
       a: "아니요! 제가 왜 그걸… 저를 의심하세요?",
-      bpm: 84, w: -5,
+      bpm: 84,
       ai: "+16 상승. 억울함과 불안도 심박을 올립니다. 무고한 사람도 의심받는 상황에서 긴장합니다." }
   ],
   chaerin: [
     { id: "c1", q: "새벽 2시 무렵 어디 계셨나요?",
       a: "집에서 자고 있었어요. 새벽엔 늘 일찍 자서요.",
-      bpm: 66, w: 8,
-      ai: "+2로 거의 변화가 없습니다. 침착함일 수도 있지만, 생리 반응 자체가 약해져 있을 가능성도 배제할 수 없습니다. '반응 없음'이 결백의 증거는 아닙니다." },
+      bpm: 66,
+      ai: "+2로 거의 변화가 없습니다. 작은 변화만으로는 진위를 알 수 없어요. 진술한 장소를 다른 자료로 확인하세요." },
     { id: "c2", q: "오지훈 씨의 출입카드 재발급은 누가 처리했죠?",
       a: "제가 했죠, 제 업무니까요. 구 카드는 그 자리에서 바로 비활성화했어요.",
-      bpm: 67, w: 10,
+      bpm: 67,
       ai: "+3. 이 진술은 카드 시스템 로그로 사실 여부를 확인할 수 있는 내용입니다." },
     { id: "c3", q: "복용 중인 약이 있나요?",
       a: "공연 불안 때문에 처방받은 약이 있어요. 별거 아니에요.",
-      bpm: 65, w: 6,
-      ai: "+1. 일부 약물(예: 베타차단제)은 심박 반응을 줄입니다. 어떤 약인지 확인해 볼 가치가 있습니다.", sci: "blunted" }
+      bpm: 65,
+      ai: "+1. 약 이름과 성분은 알 수 없어요. 이 정보로 반응의 원인이나 진술의 진위를 단정할 수 없어요.", sci: "blunted" }
   ],
   doyun: [
     { id: "d1", q: "새벽 2시경에는 연락이 닿지 않던데요?",
       a: "해외 학회 화상 회의 중이었네. 밤새 접속해 있었지.",
-      bpm: 78, w: 0,
+      bpm: 78,
       ai: "+4. 큰 변화는 없습니다. 접속 기록으로 확인할 수 있는 진술입니다." },
     { id: "d2", q: "연구비 집행에 문제는 없나요?",
       a: "…감사 준비 중이야. 지금 그게 무슨 상관이지?",
-      bpm: 101, w: -8,
+      bpm: 101,
       ai: "+27의 큰 상승입니다. 하지만 이 반응은 '연구비'라는 질문 주제와 관련된 스트레스일 수 있으며, 도난과의 연관은 증명되지 않았습니다.", sci: "stress" },
     { id: "d3", q: "HX-7의 가치는 어느 정도인가요?",
       a: "논문과 특허로 이어질 핵심 샘플이지. 연구실 전체의 손실이야.",
-      bpm: 80, w: 0,
-      ai: "+6. 평범한 범위의 변화입니다." }
+      bpm: 80,
+      ai: "+6. 샘플의 가치는 반출자를 특정하는 근거가 될까요?" }
   ]
 };
 
 const QMAP = {};
+
 Object.keys(QUESTIONS).forEach(sid => QUESTIONS[sid].forEach(q => { q.sid = sid; QMAP[q.id] = q; }));
 
-const EVIDENCE = [
-  { id: "e1", title: "B동 출입 로그", w: 8,
-    body: "B동 3층 출입: 02:14 '오지훈' 카드로 입실 / 02:41 동일 카드로 퇴실. 한서진·윤채린·강도윤 카드는 이 시간대 기록 없음." },
-  { id: "e2", title: "편의점 CCTV·결제 기록", w: 15,
-    body: "정문 앞 편의점: 오지훈 01:58 입점, 02:21 에너지 드링크·컵라면 결제, 02:32 퇴점. 같은 시각 B동 출입 기록(02:14)과 모순됩니다." },
-  { id: "e3", title: "카드 재발급 시스템 로그", w: 15,
-    body: "지난주 목요일 오지훈 카드 분실 신고 → 재발급 처리자 '윤채린'. 구 카드 비활성화 항목은 공란이며, 구 카드는 아직 유효 상태입니다." },
-  { id: "e4", title: "초저온 냉동고 온도 로그", w: 4,
-    body: "문 열림 02:16, 닫힘 02:38. 내부 온도 -80℃ → -61℃. HX-7 랙이 비어 있음. 샘플은 상온에 오래 노출되면 변성되므로 범인은 저온 운반 수단을 준비했어야 합니다." },
-  { id: "e5", title: "한서진 교통카드 기록", w: 2,
-    body: "심야버스 01:35 승차, 02:02 자택 인근 정류장 하차. 02:09 자택 공동현관 출입 기록. 범행 시각 B동에 있을 수 없습니다." },
-  { id: "e6", title: "강도윤 화상회의 접속 기록", w: 2,
-    body: "해외 학회 화상회의 01:50~03:10 연속 접속, 카메라 켜짐 기록. 범행 시각 B동에 있을 수 없습니다." },
-  { id: "e7", title: "윤채린 사물함 약봉지", w: 10,
-    body: "프로프라놀롤 40mg(3개월 전 처방). 교감신경 반응을 줄이는 베타차단제로, 긴장 상황에서도 심박 상승을 억제합니다. 이 약만으로 범행을 증명할 수는 없습니다." },
-  { id: "e8", title: "야간 드라이아이스 불출 장부", w: 15,
-    body: "01:52 드라이아이스 10kg 불출, 서명 '윤채린', 사유 '장비 점검'. 평소 야간 불출은 거의 없는 항목입니다. 진술('집에서 자고 있었다')과 모순됩니다." },
-  { id: "e9", title: "연구비 정산 서류", w: -4,
-    body: "장비 구매비 일부가 미정산 상태이며 다음 주 내부 감사 예정. 도난 사건과 직접 관련은 없습니다." }
-];
-const EMAP = {}; EVIDENCE.forEach(e => EMAP[e.id] = e);
-
-const SCIENCE = [
-  { id: "baseline", title: "기준선(안정 시 심박)",
-    text: "사람마다 평상시 심박이 다릅니다. 해석은 항상 '그 사람의 기준선'과 비교한 변화량으로 해야 합니다. 88 BPM이 어떤 사람에게는 평범하고 어떤 사람에게는 높은 값입니다.",
-    open: () => true },
-  { id: "arousal", title: "교감신경과 각성",
-    text: "긴장·놀람·불안은 교감신경을 활성화해 아드레날린을 분비시키고 심박을 올립니다. 이는 '거짓말'이 아니라 '각성'의 신호입니다. 슬픔·분노·운동·흥분도 같은 반응을 만듭니다.",
-    open: () => Object.keys(G.asked).some(id => QMAP[id].bpm - baseOf(QMAP[id].sid) >= 15) },
-  { id: "caffeine", title: "카페인의 영향",
-    text: "카페인은 아데노신 수용체를 막고 교감신경을 자극해 안정 시 심박과 혈압을 올릴 수 있습니다. 섭취량·내성에 따라 효과가 크게 다릅니다.",
-    open: () => !!G.asked.j1 },
-  { id: "stress", title: "스트레스의 원인은 하나가 아니다",
-    text: "심박이 오른 원인이 '범행'인지 '다른 비밀·불안·억울함'인지 심박 자료만으로는 구분할 수 없습니다. 같은 수치도 질문의 주제와 상황을 함께 봐야 합니다.",
-    open: () => !!(G.asked.s2 || G.asked.d2) },
-  { id: "blunted", title: "베타차단제와 둔해진 반응",
-    text: "베타차단제는 아드레날린이 심장의 β수용체에 작용하는 것을 막아 심박과 떨림을 줄입니다. 약을 복용 중이면 긴장해도 심박이 거의 오르지 않을 수 있어, '반응 없음'을 결백의 증거로 삼으면 안 됩니다.",
-    open: () => !!(G.asked.c3 || G.evidence.e7) },
-  { id: "limits", title: "폴리그래프의 한계",
-    text: "이른바 '거짓말탐지기'는 심박·호흡·피부전도 같은 각성 지표를 측정할 뿐 거짓 자체를 측정하지 못합니다. 그래서 과학계에서는 증거 능력에 신중합니다. 수사에서는 생체 신호를 '단서의 방향'으로만 쓰고 물증으로 검증해야 합니다.",
-    open: () => Object.keys(G.asked).length >= 6 }
-];
-
-/* ========== 상태 ========== */
-let G = null;
-let tab = "ev";
-
-const fresh = () => ({ ap: AP_MAX, asked: {}, order: [], evidence: {}, sel: "jihun", done: false });
-const baseOf = (sid) => SUSPECTS.find(s => s.id === sid).base;
-const suspectOf = (sid) => SUSPECTS.find(s => s.id === sid);
-
-function storeKey(){ return "simbak_v1_" + (currentUser ? currentUser.uid : "guest"); }
-function loadSave(){ try { return JSON.parse(localStorage.getItem(storeKey())) || {}; } catch (e) { return {}; } }
-function persist(extra){
-  try {
-    const cur = loadSave();
-    const next = Object.assign(cur, { progress: G }, extra || {});
-    localStorage.setItem(storeKey(), JSON.stringify(next));
-  } catch (e) { /* 저장 불가 환경 무시 */ }
-}
-
-/* ========== 화면 전환 ========== */
-window.goHome = function () {
-  $("game").classList.remove("show");
-  $("hero").style.display = "";
-  monRunning = false;
-  window.scrollTo(0, 0);
-  updateHomeButton();
-};
-
-window.startGame = function () {
-  $("hero").style.display = "none";
-  $("game").classList.add("show");
-  window.scrollTo(0, 0);
-
-  const s = loadSave();
-  let isNew = true;
-  if (s.progress && !s.progress.done && (Object.keys(s.progress.asked).length + Object.keys(s.progress.evidence).length) > 0) {
-    if (confirm("저장된 수사 기록이 있습니다. 이어서 진행할까요?\n(취소하면 새 수사를 시작합니다)")) { G = s.progress; isNew = false; }
-    else G = fresh();
-  } else G = fresh();
-
-  tab = "ev";
-  setupMonitor();
-  renderAll();
-  renderGuestNote();
-  if (isNew) { persist(); openBrief(); }
-};
-
-function renderGuestNote(){
-  $("guestNote").textContent = currentUser
-    ? `${currentUser.displayName || "사용자"}님의 수사 진행 상황이 이 브라우저에 자동 저장됩니다.`
-    : "게스트 모드: 진행 상황이 이 브라우저에 자동 저장됩니다. 로그인하면 계정별로 기록이 분리됩니다.";
-}
-
-/* ========== 렌더링 ========== */
-function renderAll(){ renderTop(); renderSuspects(); renderInterview(); renderTab(); }
-
-function renderTop(){
-  let h = "";
-  for (let i = 0; i < AP_MAX; i++) h += `<div class="ap-pip ${i < G.ap ? "" : "off"}"></div>`;
-  $("apBar").innerHTML = h;
-  $("apText").textContent = `${G.ap}/${AP_MAX}`;
-}
-
-function lastBpmOf(sid){
-  for (let i = G.order.length - 1; i >= 0; i--) { const q = QMAP[G.order[i]]; if (q.sid === sid) return q.bpm; }
-  return null;
-}
-
-function renderSuspects(){
-  $("suspectList").innerHTML = SUSPECTS.map(s => {
-    const lb = lastBpmOf(s.id);
-    let meta = `기준선 ${s.base} BPM`;
-    if (lb !== null) {
-      const d = lb - s.base;
-      meta += ` · 최근 <span class="${d >= 25 ? "big" : d >= 15 ? "up" : ""}">${lb} (${d >= 0 ? "+" : ""}${d})</span>`;
-    }
-    return `<button class="s-card ${G.sel === s.id ? "active" : ""}" onclick="selectSuspect('${s.id}')">
-      <div class="s-avatar">${s.ini}</div>
-      <div><div class="s-name">${s.name}</div><div class="s-role">${s.role}</div><div class="s-meta">${meta}</div></div>
-    </button>`;
-  }).join("");
-}
-
-function renderInterview(){
-  const s = suspectOf(G.sel);
-  $("ivName").textContent = s.name;
-  $("ivRole").textContent = s.role;
-  $("ivBase").textContent = `안정 시 심박 ${s.base} BPM`;
-
-  const logs = G.order.filter(id => QMAP[id].sid === s.id);
-  $("log").innerHTML = logs.map(id => {
-    const q = QMAP[id], d = q.bpm - s.base;
-    return `<div class="bub q">${q.q}</div>
-            <div class="bub a">${q.a}<span class="d">심박 ${s.base} → ${q.bpm} BPM (${d >= 0 ? "+" : ""}${d})</span></div>`;
-  }).join("");
-  const lg = $("log"); lg.scrollTop = lg.scrollHeight;
-
-  $("qs").innerHTML = QUESTIONS[s.id].map(q => {
-    const done = !!G.asked[q.id];
-    const dis = done || G.ap < 1 || G.done;
-    return `<button class="qbtn" ${dis ? "disabled" : ""} onclick="ask('${q.id}')"><span>${done ? "✓ " : ""}${q.q}</span><span class="c">${done ? "완료" : "1pt"}</span></button>`;
-  }).join("");
-
-  mon.target = s.base;
-  if (!mon.started) { mon.bpm = s.base; mon.started = true; }
-  const lastQ = [...G.order].reverse().map(id => QMAP[id]).find(q => q.sid === s.id);
-  $("aiText").textContent = lastQ ? lastQ.ai : "질문을 선택하면 용의자의 심박 반응과 AI 분석이 표시됩니다. AI는 반응을 설명할 뿐, 범인을 알려주지 않습니다.";
-}
-
-window.selectSuspect = function (sid) {
-  G.sel = sid; persist();
-  renderSuspects(); renderInterview();
-};
-
-let reactTimer = null;
-window.ask = function (qid) {
-  if (G.ap < 1 || G.asked[qid]) return;
-  const q = QMAP[qid], s = suspectOf(q.sid);
-  G.ap -= 1; G.asked[qid] = true; G.order.push(qid);
-  persist();
-
-  mon.target = q.bpm;
-  clearTimeout(reactTimer);
-  reactTimer = setTimeout(() => { mon.target = s.base + Math.round((q.bpm - s.base) * 0.25); }, 4500);
-  setTimeout(() => { if (G.sel === s.id) mon.target = s.base; }, 9000);
-
-  renderTop(); renderSuspects(); renderInterview(); renderTab();
-};
-
-/* ========== 오른쪽 탭 ========== */
-window.setTab = function (t) {
-  tab = t;
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-  renderTab();
-};
-
-function renderTab(){
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  const body = $("tabBody");
-
-  if (tab === "ev") {
-    body.innerHTML = EVIDENCE.map(e => {
-      const op = !!G.evidence[e.id];
-      return `<div class="ev ${op ? "opened" : ""}">
-        <div class="h"><div class="tt">${e.title}</div>
-        ${op ? `<span class="tag" style="background:rgba(57,190,168,.12);color:#55d7c1">열람</span>`
-             : `<button class="open" ${G.ap < 1 || G.done ? "disabled" : ""} onclick="openEv('${e.id}')">열람 1pt</button>`}</div>
-        ${op ? `<div class="bd">${e.body}</div>` : ""}
-      </div>`;
-    }).join("");
-  }
-
-  else if (tab === "notes") {
-    const items = buildNotes();
-    body.innerHTML = items.length ? items.map(n => `
-      <div class="ev opened"><div class="h"><div class="tt">${n.title}${n.flag ? `<span class="tag">${n.flag}</span>` : ""}</div></div>
-      <div class="bd">${n.body}</div></div>`).join("")
-      : `<div class="empty">아직 수집한 자료가 없습니다. 심문하거나 증거를 열람하면 이곳에 정리됩니다.</div>`;
-  }
-
-  else {
-    body.innerHTML = SCIENCE.map(c => {
-      const ok = c.open();
-      return `<div class="sci ${ok ? "" : "lock"}"><div class="tt">${ok ? "" : "🔒 "}${c.title}</div>
-        <div class="bd">${ok ? c.text : "수사를 진행하면 해금됩니다."}</div></div>`;
-    }).join("");
-  }
-}
-
-window.openEv = function (id) {
-  if (G.ap < 1 || G.evidence[id]) return;
-  G.ap -= 1; G.evidence[id] = true; persist();
-  renderTop(); renderTab(); renderInterview();
-};
-
-function buildNotes(){
-  const out = [];
-  EVIDENCE.forEach(e => { if (G.evidence[e.id]) out.push({ key: "e_" + e.id, kind: "물증", title: e.title, body: e.body, w: e.w }); });
-  G.order.forEach(id => {
-    const q = QMAP[id], s = suspectOf(q.sid), d = q.bpm - s.base;
-    out.push({
-      key: "r_" + id, kind: "심문",
-      title: `${s.name} 진술`,
-      body: `Q. ${q.q}<br>A. ${q.a}<br><span style="color:#728087">심박 ${s.base}→${q.bpm} (${d >= 0 ? "+" : ""}${d})</span>`,
-      flag: d >= 15 ? "심박 상승" : "", w: q.w
-    });
-  });
-  return out;
-}
-
-/* ==========================================================
-   심전도 모니터 (Canvas)
-========================================================== */
-const mon = { bpm: 80, target: 80, phase: 0, buf: [], w: 0, h: 0, started: false };
-let monRunning = false, lastTs = 0, simT = 0;
-
-function setupMonitor(){
-  const cv = $("ecg");
-  const r = cv.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.max(1, r.width * dpr);
-  cv.height = Math.max(1, r.height * dpr);
-  cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
-  mon.w = r.width; mon.h = r.height;
-  mon.buf = [];
-  if (!monRunning) { monRunning = true; lastTs = 0; requestAnimationFrame(monLoop); }
-}
-window.addEventListener("resize", () => { if ($("game").classList.contains("show")) setupMonitor(); });
-
-const gau = (x, mu, s, a) => a * Math.exp(-((x - mu) * (x - mu)) / (2 * s * s));
-function wave(p){
-  return gau(p, 0.12, 0.025, 0.14) + gau(p, 0.245, 0.008, -0.16) + gau(p, 0.265, 0.012, 1.0)
-       + gau(p, 0.29, 0.010, -0.26) + gau(p, 0.52, 0.045, 0.26);
-}
-
-function monLoop(ts){
-  if (!monRunning) return;
-  if (!lastTs) lastTs = ts;
-  const dt = Math.min(0.1, (ts - lastTs) / 1000);
-  lastTs = ts;
-
-  mon.bpm += (mon.target - mon.bpm) * Math.min(1, dt * 1.1);
-
-  const rate = 100;
-  const need = Math.round(dt * rate);
-  const maxLen = Math.ceil(mon.w / 2) + 2;
-  for (let i = 0; i < need; i++) {
-    mon.phase += (1 / rate) * (mon.bpm / 60);
-    if (mon.phase >= 1) mon.phase -= 1;
-    mon.buf.push(wave(mon.phase) + (Math.random() - 0.5) * 0.015);
-    if (mon.buf.length > maxLen) mon.buf.shift();
-  }
-
-  draw();
-
-  simT += dt;
-  if (simT > 0.35) {
-    simT = 0;
-    const shown = Math.round(mon.bpm + (Math.random() - 0.5) * 1.6);
-    $("bigBpm").innerHTML = `${shown}<small>BPM</small>`;
-    const base = baseOf(G ? G.sel : "jihun");
-    const d = shown - base;
-    const chip = $("chip");
-    chip.className = "ecg-chip" + (d >= 25 ? " big" : d >= 12 ? " up" : "");
-    chip.textContent = d >= 25 ? `급상승 +${d}` : d >= 12 ? `상승 +${d}` : d <= -5 ? `${d}` : "안정";
-    $("bigBpm").style.color = d >= 25 ? "#ff7b7b" : d >= 12 ? "#f0b94a" : "#43d4bb";
-  }
-  requestAnimationFrame(monLoop);
-}
-
-function draw(){
-  const cv = $("ecg"), cx = cv.getContext("2d");
-  const w = mon.w, h = mon.h;
-  cx.clearRect(0, 0, w, h);
-  const d = mon.bpm - baseOf(G ? G.sel : "jihun");
-  const col = d >= 25 ? "#ff7b7b" : d >= 12 ? "#f0b94a" : "#42d4bc";
-  cx.strokeStyle = col; cx.lineWidth = 2.2; cx.lineJoin = "round"; cx.lineCap = "round";
-  cx.shadowColor = col; cx.shadowBlur = 6;
-  cx.beginPath();
-  const n = mon.buf.length, base = h * 0.68, amp = h * 0.5;
-  for (let i = 0; i < n; i++) {
-    const x = w - (n - i) * 2;
-    const y = base - mon.buf[i] * amp;
-    if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
-  }
-  cx.stroke();
-}
-
-/* ==========================================================
-   최종 추리
-========================================================== */
-let pickS = null, pickE = [];
-
-window.openAccuse = function () {
-  pickS = null; pickE = [];
-  $("accuseMsg").textContent = "";
-  $("pickSuspect").innerHTML = SUSPECTS.map(s => `<button class="pick" data-s="${s.id}" onclick="pickSuspect('${s.id}')">${s.name}<br><span style="font-weight:500;font-size:11px;color:#728087">${s.role}</span></button>`).join("");
-  const notes = buildNotes();
-  $("pickEvidence").innerHTML = notes.length ? notes.map(n => `
-    <label class="chk" data-k="${n.key}"><input type="checkbox" onchange="toggleE('${n.key}', this)">
-    <div><b>[${n.kind}] ${n.title}</b>${n.body}</div></label>`).join("")
-    : `<div class="empty">수집한 자료가 없습니다. 먼저 수사를 진행하세요.</div>`;
-  $("accuseOverlay").classList.add("show");
-};
-
-window.pickSuspect = function (id) {
-  pickS = id;
-  document.querySelectorAll("#pickSuspect .pick").forEach(b => b.classList.toggle("on", b.dataset.s === id));
-};
-
-window.toggleE = function (key, el) {
-  const lab = el.closest(".chk");
-  if (el.checked) {
-    if (pickE.length >= 4) { el.checked = false; $("accuseMsg").textContent = "근거는 최대 4개까지 고를 수 있습니다."; return; }
-    pickE.push(key); lab.classList.add("on");
-  } else {
-    pickE = pickE.filter(k => k !== key); lab.classList.remove("on");
-  }
-  $("accuseMsg").textContent = "";
-};
-
-window.submitAccuse = function () {
-  if (!pickS) { $("accuseMsg").textContent = "범인을 먼저 지목하세요."; return; }
-  if (pickE.length < 1) { $("accuseMsg").textContent = "근거를 1개 이상 선택하세요."; return; }
-  if (!confirm("이 추리로 사건을 종결할까요? 제출 후에는 수정할 수 없습니다.")) return;
-
-  const notes = buildNotes();
-  const chosen = pickE.map(k => notes.find(n => n.key === k)).filter(Boolean);
-  const correct = pickS === "chaerin";
-  const reasoning = Math.max(0, Math.min(45, chosen.reduce((a, n) => a + n.w, 0)));
-  let score, rank;
-  if (correct) {
-    score = Math.min(100, 40 + reasoning + Math.min(G.ap, 15));
-    rank = score >= 90 ? "S" : score >= 75 ? "A" : score >= 60 ? "B" : "C";
-  } else {
-    score = Math.min(30, 10 + G.ap);
-    rank = "D";
-  }
-
-  G.done = true;
-  const save = loadSave();
-  const best = save.best && save.best.score >= score ? save.best : { score, rank };
-  persist({ best, last: { score, rank, correct } });
-  closeModal("accuseOverlay");
-  showResult({ correct, score, rank, chosen });
-  updateHomeButton();
-};
-
-function showResult(r){
-  const fb = r.chosen.map(n => {
-    const cls = n.w >= 10 ? "g" : n.w > 0 ? "m" : n.w === 0 ? "m" : "b";
-    const lab = n.w >= 10 ? "핵심 근거" : n.w > 0 ? "보조 근거" : n.w === 0 ? "판단에 영향 없음" : "오해 소지 — 심박/무관한 자료";
-    return `<div class="fb ${cls}"><b>${n.title}</b> · ${lab}</div>`;
-  }).join("");
-
-  const truth = `
-    <b>범인은 윤채린입니다.</b><br>
-    채린은 지난주 오지훈의 출입카드를 재발급 처리하면서 <b>구 카드를 비활성화하지 않았고</b>, 01:52에 드라이아이스를 불출해 저온 운반을 준비한 뒤, 그 구 카드로 02:14에 B동에 들어가 냉동고(02:16)에서 HX-7을 반출했습니다. 오지훈은 같은 시각 편의점 CCTV와 결제 기록으로 알리바이가 확인됩니다. 한서진과 강도윤도 교통카드·접속 기록으로 현장에 없었습니다.`;
-
-  const sci = `
-    <div class="sec-t">심박 데이터가 왜 함정이었을까?</div>
-    <div class="fb m"><b>오지훈</b> — 기준선이 높은 데다 카페인을 과다 섭취해 상승한 것이었습니다.</div>
-    <div class="fb m"><b>한서진·강도윤</b> — 큰 상승의 원인은 도난이 아니라 각각 규정 위반과 연구비 감사 걱정이었습니다.</div>
-    <div class="fb m"><b>윤채린</b> — 베타차단제로 교감신경 반응이 억제되어 심박이 거의 변하지 않았습니다.</div>
-    <div class="fb g">결론: 심박은 '거짓'이 아니라 '각성'을 보여줍니다. 가장 큰 반응을 보인 사람이 범인이 아니었고, 가장 침착한 사람이 범인이었습니다. 반응은 단서의 방향일 뿐, 결정은 물증으로 하세요.</div>`;
-
-  $("resultBody").innerHTML = `
-    <div class="case-label">CASE FILE 001 · RESULT</div>
-    <h2 style="margin:6px 0 14px">${r.correct ? "사건 해결" : "사건 미해결"}</h2>
-    <div style="display:flex;align-items:center;gap:24px;margin-bottom:12px">
-      <div class="rank">${r.rank}</div>
-      <div><div style="font-size:26px;font-weight:800">${r.score}점</div>
-      <div class="score-line">${r.correct ? "범인을 정확히 지목했습니다." : "지목한 용의자는 범인이 아니었습니다."} 남은 수사 포인트 ${G.ap}</div></div>
-    </div>
-    <div class="modal-scroll">
-      <div class="sec-t">제출한 근거 평가</div>${fb}
-      <div class="sec-t">사건의 진실</div><div class="truth">${truth}</div>
-      ${sci}
-    </div>
-    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
-      <button class="start-button" onclick="retry()">다시 수사하기</button>
-      <button class="secondary-button" onclick="closeModal('resultOverlay');goHome()">홈으로</button>
-    </div>
-    <div class="guest-note" style="text-align:left">${currentUser ? "기록이 이 계정으로 저장되었습니다." : "로그인하면 기록을 계정별로 저장할 수 있습니다."}</div>`;
-  $("resultOverlay").classList.add("show");
-}
-
-window.retry = function () {
-  closeModal("resultOverlay");
-  G = fresh(); persist();
-  mon.started = false;
-  renderAll();
-  openBrief();
-};
-
-/* ========== 시작 ========== */
-onUser(null);
-(async function initFirebase(){
-  try {
-    const appMod = await import("https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js");
-    const authMod = await import("https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js");
-    const fbApp = appMod.initializeApp(firebaseConfig);
-    auth = authMod.getAuth(fbApp);
-    provider = new authMod.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    signInWithPopup = authMod.signInWithPopup;
-    signOut = authMod.signOut;
-    authMod.onAuthStateChanged(auth, onUser);
-  } catch (e) {
-    console.warn("Firebase 로드 실패 - 게스트 모드로 동작합니다.", e);
-  }
-})();
-</script>
-
-</body>
-</html>
+/* BEGIN LEARNED */
+const ROUTE={"A":44,"B":36,"tensors":[[0.021479706125935232,"APv6CQQLCwsQB/z+/P4V/BdYAg8ZCQP2893vABsKCQv8Bej6Aw0AiB73FPEC+goH7hb01wkM/hH9/QLzB/DmAA8AH/cG+fDuFen74wESBfz//wMMJgLt9wP88gILAP33EAb8E/7/CfIJ9gcCCv8E/gX67PcD6wsL+PjyEAcJBAcH9AL7Bgf1/wwA+Q8PAQQNBP779Pn0BwL70vcYAPPx+wPfDgf6DxkaFpH/DgMWF/YC8f/48/nsGQ7t7RwK7hnvA/XrJvPx7xT0He/8FRkTFgDs+esGAQsK7uHq+QT/9QILAv39EQ73Ev0ACPEK9AgBCQIE/AH96/n76AoK+vryEQgHAwgI8/7+Cvjv9h8VBwIPBh4V+f7z9+/3EB0U+Qn4ES/x/OPyBvz3Eev/BBTuAgT1DQb++90TFgESFw8K+RD/3v/s/PAS8/sg/yMA7fP19QcO5QHq7AcODvQGAhLiFQcA9gEPBPz3EAb3EAACCPQN9wUDCgID+Qf46/UB5w0M+vnwEQcKCAgG9fv/AAn1+gvxIQUGBvMACggS8vXk/PcKD/oAARB8+QT79Qj6EeQV0wEcCgn/6/0EAvcCDAL69xEL9Q8BAQn0DfUH/gwAAv8B+O33/eoMC/r88hQICgQHC/X+/wT99AMJAPv9Dwr2E/wACPIL9Qf/CQIC+wP46/j/5goM+fnwEQcGBwgI8wD/4/gKBPXp8/fr//MEARz+IBcH6tkBACj1HuXp5eH1ByAbEfb38w31EswKFfEC9Psp4BEK6+gR8xb27PL7B/3h0eoeFyEo6erx6xP5uRkJD+L4BfoRAyTuCgP9+QkGDgsKDwb//f4BFv0YVwISGQoE9/Xa7v4cCwkM/QTn+AIPAIkb+BPzAgf4/wkB+QwQBQIPBfj88/r1CP391PgU/PH0AgTdDgT6ERgcFpACDAQXFvUC8f748/vqFw3s7xoJ7BjuA/fqJ/Dx7xXzHfH5FxgTFQDt9+sGAwwL7uLr+/X4GewP4ugMAP8p8QAS3BgD+CsCJg4R9xk69/Hu9AcNAxbx4RIT6gb3AgwE/gHyCvzq6O8KAAHz/wv28wv1LwkMGP74DhL0ABMBCwrvD/D5FwYQCxf99gcACfb4CvQhBQcG8v8JCBPy8+L+9gkQ/AD/En/2Bv31B/sR5hTTABsLCP3sAA=="],[0.003465729200933862,"3hKv/CEVJgtQKM88tv8rpT3KMuNY2Oc4Gf+0jDyaawXlNIEYLA5G9xnM5t0="],[0.006050088274197315,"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"],[0.014186589736638106,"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"],[0.022916001597727376,"LgEDAwMC//8AAPsFAiT4DxH7BQMABP8F////CAQA9PkDC/4A/wwDAPEYC/sEAfn7AQX/AP0C+f0ABP8FBAIFAP8A9AcS/Aj8AANW+ekA+/sEAgb6BRsC9gn7CwcVBBQB+gIFBwL98wADBAT5AgAHMg399fL/BAEECPMM//X0AAf/+wUF++0FAPL4/wYGBwH3AgH7AAsF7gMAAfcB/fUABg0JCwT4Awf69gH7/QsGA/zt/QkIAhj/Awdt2AMEAgYC//UA/AP/AQAA+/8D/P///wECCf33/3/yA/wH+ATuS/3+Bvv8AvYG/wL7Af///wQIAwAD/v8A/Qj+/eMB/P7zCgMA/wECAwP+BPX4+Qr/B/4C/wL89AIEAvwFB/byAgD39gr9BPYCAgYrHgYB+w8A/gT9CPwG+g77/g39BwIOC/IOAAIABfj8Afv4CQwRH/H8DwL6AwP//v/8+wP/BAb6/Qz9BQcF/vwFBu4CCfUM9/j6+hv9AwkB/+4E9RD/AQwA8wICAfTu7wr4Bh8J9vj9BgQA9PsO/AENDgn49gH++/73AwUCBAMF/vEVC/H6/Q0MCRAF/gD7BgLx9wYPCPYEBgUHBgX/8wQB8wAEJ/gJBAACB/v35AkDBPn/CgED+gAB+woC6vYC+AED/wIFBwAEAPX2AQYLCO8C+gcJBAYC/v78+QQD/P89BP8SwgP8Av85//0BBwEE+vwF8f0EFAD5/QEA+v4C+gkD+VD8SvcC+v/+/AH9BwH//wL+Egb2/wP7AQP9/QkA8gMF/v37+Oz1/QwGEfn/Bwn3BgkBABP1DPn4/g35+gLzBvgC/gIEAv35+/QQ+jdN/P3/AQUFBv8E//n/CgH+0/YA/fX69wkE8AL+BPv9+PX++g0PCAAH8wX+BQTr+/cGCvz2/A4D//4EB9EE/wMC/Pr//g4CCv7/Bf4D/hH89f4AAgYCFBbfAf0GAgn7CwMAA/sBCAcAA/YFCBMKEQsWBAsD/AD/Cv32BgsE+AD6/xIFBfj0Bf0CAf77/fH9+wD8Bvn9Evv6+AMTIQ345f0JBPH+AAMA/gAABQgCBQMBAgT//gMAAhH/AWwACP8E/vn/GQOQ/gL+BvkCAQMCBQL+APf9AP8//gQIwQAJAAUw/wP//wz7AP8C8wYA/QsAAfz4/QD9BPr++/L79gID/P//+Pj+IgEBBv4H8v0G/gn5/wAI+PsB+QIE/AEB/QsDBfcD//4DCQH+ATH9/wIC/wUD/v4HBPoK/gcAB/j0//4BCgMHBf8ACPwCFvwAAPwOzQT59/0GAPP7AgMJAwT/+Pz8+QEAA/8G/wD/Av8CB/3/Af/0SwH+/v8B/gECAQL6+BQE9QsL/gL//eX4BQ4KDfoC/Qj2CQAB+RUACvTp9xUGDP32DA8G8QsGFfURBPQJCBIUEvb89f0HBvz1+PIQEQHzAhn/AgH3/gX9AAoJCQQDAQP+BvkG9gX7/Ab+CQAAAgH+KAHl/f39///4/bkCB//++/f+/wb+//7/ABb6BfkABQL6AAX+/zQVBP8B//sHCPD9DAUB+Rr8AwYP+OX17RUD/RMB6AD9BfvxBgoACPgE9P0B8fgDAwEG//gC/vv+9MnX8gD+Agr2AAEFBQUF+/0HEvkEBuH3+QjADQX/EPb9/vjz+hICBfoBBwb7+AQC9w3+D/74BBQfA/j+B/v19wD/AQD+AfD8+ggA/AP9/QIG+AP++wEE/gX8/esL"],[0.0041725213133444,"RdExCVI1xhmx1vb2H54lGi4PXy784uoHOTfu+ylIKCKd8X8N"],[0.025040690354474888,"BAQC+gcBAaQR8v4CCSv7FikW/Qf3/f3/EP39HBKGq/j3AwwDAAgED/Dy7/n58fP5qt72++9p/fTr/fP2zAwMxQQIBQ0ND+8G5wAOCvgk/yL2CFYX/P8IBPX3EPM75P378fwDBOkRMQBCEg/mUA71YPj0+CgERPTsNTKzCw4nvugY/g4IDAYBCgdb/iUDAfwHCKr5/gj+/wv9BfwX/qbqHe+v7frzAvn88fcEUv75/+P+Egr78/Lz/fmq+/7vAP0NCgYlCwIDsOvk/vb5DfH9Ay5/uwJD/P8xwxTiAPj59ftw/P3/EvIFBgP7+7MD/gYC9u7yAd/06BBA1qb2oAMJAgv6BAUZDvf0AzhP+BEHCAQC/QAOpf0GAuTi2vP4/PPe7OSuMxII3/IQzQfZ+/cO/in2//TyJRL8AADwBAMAmRsOCw8FWAwFCQ8YDrcM+g7tACMUCfD19Jz++fT47/LxBOjcAQAQEvLy"],[0.005125405281547486,"kJaE2NTGzIOmgQ=="]],"events":["j1","j2","j3","s1","s2","s3","c1","c2","c3","d1","d2","d3","door","ledger","shop","gate","device","hall","parcel","call"]};
+const WRITER={"A":64,"B":56,"tensors":[[0.008418293449822374,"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
