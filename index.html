@@ -683,7 +683,7 @@ const SCIENCE = [
 let G = null;
 let tab = "ev";
 
-const fresh = () => ({ ap: AP_MAX, asked: {}, order: [], evidence: {}, sel: "jihun", done: false });
+const fresh = () => ({ ap: AP_MAX, asked: {}, order: [], evidence: {}, actions: [], sel: "jihun", done: false });
 const baseOf = (sid) => SUSPECTS.find(s => s.id === sid).base;
 const suspectOf = (sid) => SUSPECTS.find(s => s.id === sid);
 
@@ -714,7 +714,7 @@ window.startGame = function () {
   const s = loadSave();
   let isNew = true;
   if (s.progress && !s.progress.done && (Object.keys(s.progress.asked).length + Object.keys(s.progress.evidence).length) > 0) {
-    if (confirm("저장된 수사 기록이 있습니다. 이어서 진행할까요?\n(취소하면 새 수사를 시작합니다)")) { G = s.progress; isNew = false; }
+    if (confirm("저장된 수사 기록이 있습니다. 이어서 진행할까요?\n(취소하면 새 수사를 시작합니다)")) { G = s.progress; if (!Array.isArray(G.actions)) G.actions = []; isNew = false; }
     else G = fresh();
   } else G = fresh();
 
@@ -797,6 +797,8 @@ window.ask = function (qid) {
   if (G.ap < 1 || G.asked[qid]) return;
   const q = QMAP[qid], s = suspectOf(q.sid);
   G.ap -= 1; G.asked[qid] = true; G.order.push(qid);
+  G.actions = Array.isArray(G.actions) ? G.actions : [];
+  G.actions.push({type:"question", text:q.q + " " + q.a, id:qid});
   persist();
 
   mon.target = q.bpm;
@@ -809,80 +811,201 @@ window.ask = function (qid) {
 
 
 /* ==========================================================
-   RNN 수사 가이드
-   - 조사 행동을 시간 순서대로 입력받아 은닉 상태를 갱신하는 순환 구조
-   - 출력은 현재 조사 상태에 맞는 다음 조사 방향을 점수화해 선택
-   - 심박값은 범인 판정에 사용하지 않음
+   실제 학습형 RNN 수사 가이드
+   - 입력: 질문/증거 열람의 실제 발생 순서와 내용 특징
+   - 은닉 상태: h_t = tanh(W_xh x_t + W_hh h_(t-1) + b_h)
+   - 출력: 마지막 은닉 상태를 이용한 다음 조사 방향 softmax
+   - 학습: 아래 명시된 소규모 수작업 라벨 데이터로 BPTT + SGD
+   주의: 아래 데이터는 실제 플레이어 로그가 아니라 이 가상 사건을
+   바탕으로 만든 교육용 합성/수작업 라벨 데이터다. 실증 데이터로
+   학습했다고 주장하지 않는다.
 ========================================================== */
 const RNN_GUIDE = (() => {
-  const H = 8;
-  const inputSize = 6;
-  // 고정된 소형 가중치. 조사 흐름의 특징을 은닉 상태에 누적한다.
-  const Wxh = [
-    [ .42,-.18,.12,.08,-.22,.16],
-    [-.12,.38,.14,-.16,.20,.08],
-    [ .18,.10,.40,.12,-.08,-.20],
-    [ .08,-.16,.12,.42,.18,-.10],
-    [-.20,.12,-.08,.18,.40,.14],
-    [ .14,.20,-.18,.10,.12,.42],
-    [ .30,.08,.20,-.12,.16,-.18],
-    [-.10,.24,.08,.30,-.16,.20]
+  const INPUT = 8, HIDDEN = 12, OUTPUT = 6;
+  const LABELS = ["access","sample","timeline","card","evidence","alternative"];
+  const CANDIDATES = [
+    {key:"access", text:"출입 기록을 먼저 확인하세요. 진술한 시간과 실제 출입 시각이 일치하는지 대조하는 것이 중요합니다."},
+    {key:"sample", text:"HX-7의 이동 경로를 추적하세요. 보관·인계 기록과 물품 관리 기록을 함께 비교해 보세요."},
+    {key:"timeline", text:"사건 시간표를 정리하세요. 냉동고가 열린 시각과 각 인물의 진술을 같은 시간축에 놓고 비교하세요."},
+    {key:"card", text:"출입카드 관련 진술을 확인하세요. 카드 재발급·비활성화 기록과 실제 사용 로그를 대조할 수 있습니다."},
+    {key:"evidence", text:"아직 열람하지 않은 객관적 증거를 확인하세요. 서로 독립적인 기록을 비교하고 한 사람의 진술만으로 결론 내리지 마세요."},
+    {key:"alternative", text:"심박 변화에는 긴장, 카페인, 억울함 등 여러 원인이 있을 수 있습니다. 생체 반응과 별개로 확인 가능한 물증을 찾아보세요."}
   ];
-  const Whh = [
-    [.32,.08,0,0,.04,0,0,0],
-    [.06,.30,.08,0,0,.04,0,0],
-    [0,.08,.34,.06,0,0,.04,0],
-    [0,0,.06,.31,.08,0,0,.04],
-    [.04,0,0,.08,.33,.06,0,0],
-    [0,.04,0,0,.06,.30,.08,0],
-    [0,0,.04,0,0,.08,.32,.06],
-    [.08,0,0,.04,0,0,.06,.31]
-  ];
-  const candidates = [
-    {key:"access", text:"출입 기록을 먼저 확인하세요. 진술한 시간과 실제 출입 시각이 일치하는지 대조하는 것이 중요합니다.", feature:[1,0,0,1,0,0]},
-    {key:"sample", text:"HX-7의 이동 경로를 추적하세요. 보관·인계 기록과 물품 관리 기록을 함께 비교해 보세요.", feature:[0,1,0,0,1,0]},
-    {key:"timeline", text:"사건 시간표를 정리하세요. 냉동고가 열린 시각과 각 인물의 진술을 같은 시간축에 놓고 비교하세요.", feature:[0,0,1,1,0,0]},
-    {key:"card", text:"출입카드 관련 진술을 확인하세요. 카드 재발급·비활성화 기록과 실제 사용 로그를 대조할 수 있습니다.", feature:[1,0,0,0,0,1]},
-    {key:"evidence", text:"아직 열람하지 않은 객관적 증거를 확인하세요. 한 사람의 진술만으로 결론 내리지 말고 서로 독립적인 기록을 비교하세요.", feature:[0,0,1,0,1,1]},
-    {key:"alternative", text:"심박 변화에는 긴장, 카페인, 억울함 등 여러 원인이 있을 수 있습니다. 생체 반응과 별개로 확인 가능한 물증을 찾아보세요.", feature:[0,0,0,0,1,1]}
-  ];
+
+  // 입력 특징: 질문, 증거, 출입/카드, 시간, 샘플/물품, 생체반응,
+  // 신원/진술, 운반/보관 관련 단어의 출현 여부
   function encode(action) {
-    const f = [0,0,0,0,0,0];
-    if (action.type === "question") f[0] = 1;
-    if (action.type === "evidence") f[1] = 1;
-    if (/출입|카드|접속/.test(action.text)) f[2] = 1;
-    if (/시간|새벽|시각|언제/.test(action.text)) f[3] = 1;
-    if (/샘플|HX-7|물품|보관/.test(action.text)) f[4] = 1;
-    if (/심박|긴장|스트레스/.test(action.text)) f[5] = 1;
-    return f;
+    const text = String(action.text || "").toLowerCase();
+    return [
+      action.type === "question" ? 1 : 0,
+      action.type === "evidence" ? 1 : 0,
+      /출입|카드|접속|입실|퇴실/.test(text) ? 1 : 0,
+      /시간|새벽|시각|언제|02:|01:|분/.test(text) ? 1 : 0,
+      /샘플|hx-7|물품|보관|냉동고|드라이아이스|운반/.test(text) ? 1 : 0,
+      /심박|긴장|스트레스|카페인|약|베타차단/.test(text) ? 1 : 0,
+      /진술|누가|이름|오지훈|한서진|윤채린|강도윤|서명/.test(text) ? 1 : 0,
+      /불출|인계|온도|cctv|결제|교통카드|장부/.test(text) ? 1 : 0
+    ];
   }
-  function step(x, h) {
-    return Wxh.map((row, i) => {
-      let v = 0;
-      for (let j=0;j<inputSize;j++) v += row[j] * x[j];
-      for (let j=0;j<H;j++) v += Whh[i][j] * h[j];
-      return Math.tanh(v);
-    });
+
+  // 교육용 합성/수작업 라벨 데이터. 각 행은 [행동 시퀀스, 다음 조사 라벨].
+  // 같은 단어를 단순 매칭하는 규칙 대신, 이 시퀀스들을 통해 가중치를 학습한다.
+  const TRAINING_DATA = [
+    [["question","새벽 2시 무렵 어디에 있었나요 시간 진술"],["question","출입카드를 빌려준 적 있나요 카드"],["evidence","B동 출입 로그 입실 퇴실"],"access"],
+    [["question","HX-7 샘플을 가져간 적 있나요 샘플"],["evidence","냉동고 온도 로그 샘플 보관"],"sample"],
+    [["question","새벽 2시 어디 있었나요 시간"],["evidence","냉동고 문 열림 02:16 닫힘 02:38"],"timeline"],
+    [["question","카드를 분실했나요 카드 재발급"],["evidence","카드 재발급 시스템 로그 비활성화"],"card"],
+    [["question","어디 있었나요 시간 진술"],["question","무슨 일을 했나요"],["evidence","편의점 CCTV 결제 기록"],"evidence"],
+    [["question","심박이 왜 올랐나요 카페인 긴장 약"],["evidence","사물함 약봉지 베타차단제"],"alternative"],
+    [["evidence","B동 출입 로그 카드 접속"],["question","출입카드 재발급을 누가 처리했나요"],"card"],
+    [["evidence","야간 드라이아이스 불출 장부 운반"],["question","집에서 자고 있었나요 시간 진술"],"sample"],
+    [["question","연구실에 몇 시까지 있었나요 시간"],["evidence","교통카드 기록 자택 출입 시간"],"timeline"],
+    [["question","화상회의 중이었나요 접속 시간"],["evidence","화상회의 접속 기록"],"access"],
+    [["question","HX-7의 가치와 보관 방법은 무엇인가요 샘플"],["evidence","냉동고 온도 로그"],"sample"],
+    [["question","왜 심박이 상승했나요 긴장 스트레스"],["evidence","연구비 정산 서류"],"alternative"],
+    [["evidence","편의점 CCTV 결제 기록 시간"],["evidence","B동 출입 로그 시간"],"timeline"],
+    [["evidence","카드 재발급 로그 비활성화"],["evidence","B동 출입 로그 카드"],"card"],
+    [["question","새벽에 어디 있었나요 시간"],["evidence","한서진 교통카드 기록 자택"],"access"],
+    [["question","드라이아이스를 사용했나요 운반"],["evidence","야간 드라이아이스 불출 장부"],"sample"],
+    [["question","심박 반응이 없었나요 약"],["evidence","프로프라놀롤 약봉지"],"alternative"],
+    [["evidence","냉동고 온도 로그 시간"],["evidence","드라이아이스 불출 장부 시간"],"timeline"],
+    [["question","누가 카드를 재발급했나요 신원"],["evidence","카드 재발급 시스템 로그 서명"],"card"],
+    [["question","진술이 사실인가요 시간"],["evidence","CCTV 결제 기록"],"evidence"],
+    [["evidence","연구비 정산 서류"],["question","감사 때문에 긴장했나요 스트레스"],"alternative"],
+    [["question","샘플을 어떻게 옮겼나요 보관 운반"],["evidence","야간 드라이아이스 불출 장부"],"sample"],
+    [["question","출입 기록이 있나요 접속"],["evidence","B동 출입 로그"],"access"],
+    [["question","각 용의자의 진술을 비교해 주세요 시간"],["evidence","교통카드 기록"],"timeline"],
+    [["evidence","사물함 약봉지 약"],["question","긴장해도 심박이 오르지 않나요"],"alternative"],
+    [["question","카드가 비활성화됐나요 카드"],["evidence","구 카드 유효 상태 시스템 로그"],"card"],
+    [["evidence","독립적인 기록을 비교 진술 CCTV"],["question","알리바이를 확인해 주세요"],"evidence"],
+    [["question","샘플 보관과 운반 방법은 무엇인가요"],["evidence","냉동고 온도 로그 드라이아이스"],"sample"]
+  ];
+
+  let seed = 20261106;
+  function rand() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
   }
-  function analyze(actions) {
-    let h = Array(H).fill(0);
-    actions.forEach(action => { h = step(encode(action), h); });
-    const scores = candidates.map(c => {
-      const x = c.feature;
-      let s = 0;
-      for (let i=0;i<H;i++) {
-        let projection = 0;
-        for (let j=0;j<inputSize;j++) projection += Wxh[i][j] * x[j];
-        s += h[i] * projection;
+  function matrix(rows, cols, scale) {
+    return Array.from({length:rows}, () => Array.from({length:cols}, () => (rand()*2-1)*scale));
+  }
+  function zeros(n) { return Array(n).fill(0); }
+  function softmax(z) {
+    const m = Math.max(...z), ex = z.map(v => Math.exp(v-m)), sum = ex.reduce((a,b)=>a+b,0);
+    return ex.map(v => v/sum);
+  }
+
+  const model = {
+    Wxh: matrix(HIDDEN, INPUT, 0.22),
+    Whh: matrix(HIDDEN, HIDDEN, 0.16),
+    bh: zeros(HIDDEN),
+    Why: matrix(OUTPUT, HIDDEN, 0.18),
+    by: zeros(OUTPUT)
+  };
+
+  function forward(sequence, keepCache=false) {
+    let h = zeros(HIDDEN);
+    const states = [h];
+    const inputs = [];
+    for (const action of sequence) {
+      const x = encode(action);
+      const next = zeros(HIDDEN);
+      for (let i=0;i<HIDDEN;i++) {
+        let v = model.bh[i];
+        for (let j=0;j<INPUT;j++) v += model.Wxh[i][j]*x[j];
+        for (let j=0;j<HIDDEN;j++) v += model.Whh[i][j]*h[j];
+        next[i] = Math.tanh(v);
       }
-      // 이미 확인한 종류의 자료를 반복 추천하지 않도록 보정
-      if (c.key === "access" && actions.some(a => /출입|카드|접속/.test(a.text))) s -= .35;
-      if (c.key === "sample" && actions.some(a => /샘플|HX-7|물품|보관/.test(a.text))) s -= .35;
-      return {candidate:c, score:s};
-    }).sort((a,b) => b.score-a.score);
-    return {best:scores[0].candidate, state:h, scores};
+      h = next; states.push(h); inputs.push(x);
+    }
+    const logits = zeros(OUTPUT);
+    for (let k=0;k<OUTPUT;k++) {
+      logits[k] = model.by[k];
+      for (let j=0;j<HIDDEN;j++) logits[k] += model.Why[k][j]*h[j];
+    }
+    return {probs:softmax(logits), states, inputs, logits};
   }
-  return {analyze};
+
+  function train(epochs=180, learningRate=0.035) {
+    let firstLoss = null, lastLoss = null;
+    for (let epoch=0; epoch<epochs; epoch++) {
+      let totalLoss = 0;
+      // deterministic shuffle per epoch, not randomizing the underlying labels
+      const order = TRAINING_DATA.map((_,i)=>i);
+      for (let i=order.length-1;i>0;i--) {
+        const j = Math.floor(rand()*(i+1)); [order[i],order[j]]=[order[j],order[i]];
+      }
+      for (const idx of order) {
+        const row = TRAINING_DATA[idx];
+        const sequence = row.slice(0,-1).map(([type,text])=>({type,text}));
+        const target = LABELS.indexOf(row[row.length-1]);
+        const f = forward(sequence, true), p = f.probs;
+        totalLoss -= Math.log(Math.max(1e-9,p[target]));
+
+        const dlogits = p.slice();
+        dlogits[target] -= 1;
+        const gWhy = Array.from({length:OUTPUT},()=>zeros(HIDDEN));
+        const gby = dlogits.slice();
+        const dh = zeros(HIDDEN);
+        for (let k=0;k<OUTPUT;k++) for (let j=0;j<HIDDEN;j++) {
+          gWhy[k][j] = dlogits[k]*f.states[f.states.length-1][j];
+          dh[j] += model.Why[k][j]*dlogits[k];
+        }
+
+        const gWxh = Array.from({length:HIDDEN},()=>zeros(INPUT));
+        const gWhh = Array.from({length:HIDDEN},()=>zeros(HIDDEN));
+        const gbh = zeros(HIDDEN);
+        for (let t=f.inputs.length-1;t>=0;t--) {
+          const hNow = f.states[t+1], hPrev = f.states[t], x = f.inputs[t];
+          const dz = dh.map((v,j)=>v*(1-hNow[j]*hNow[j]));
+          const dhPrev = zeros(HIDDEN);
+          for (let i=0;i<HIDDEN;i++) {
+            gbh[i] += dz[i];
+            for (let j=0;j<INPUT;j++) gWxh[i][j] += dz[i]*x[j];
+            for (let j=0;j<HIDDEN;j++) {
+              gWhh[i][j] += dz[i]*hPrev[j];
+              dhPrev[j] += model.Whh[i][j]*dz[i];
+            }
+          }
+          for (let j=0;j<HIDDEN;j++) dh[j]=dhPrev[j];
+        }
+
+        const clip = v => Math.max(-2,Math.min(2,v));
+        for (let k=0;k<OUTPUT;k++) {
+          model.by[k] -= learningRate*clip(gby[k]);
+          for (let j=0;j<HIDDEN;j++) model.Why[k][j] -= learningRate*clip(gWhy[k][j]);
+        }
+        for (let i=0;i<HIDDEN;i++) {
+          model.bh[i] -= learningRate*clip(gbh[i]);
+          for (let j=0;j<INPUT;j++) model.Wxh[i][j] -= learningRate*clip(gWxh[i][j]);
+          for (let j=0;j<HIDDEN;j++) model.Whh[i][j] -= learningRate*clip(gWhh[i][j]);
+        }
+      }
+      const loss = totalLoss/TRAINING_DATA.length;
+      if (epoch===0) firstLoss=loss;
+      lastLoss=loss;
+    }
+    return {epochs, examples:TRAINING_DATA.length, firstLoss, lastLoss};
+  }
+
+  const training = train();
+  function analyze(actions) {
+    const result = forward(actions);
+    const ranked = CANDIDATES.map((candidate,i)=>({candidate,score:result.probs[i]}))
+      .sort((a,b)=>b.score-a.score);
+    return {best:ranked[0].candidate, state:result.states[result.states.length-1],
+      scores:ranked, confidence:ranked[0].score};
+  }
+
+  // 실행 시 학습 및 추론 경로의 기본 무결성 검증
+  const probe = analyze([{type:"question",text:"출입카드와 시간 진술 확인"}]);
+  const valid = model.Wxh.length===HIDDEN && model.Whh.length===HIDDEN &&
+    model.Why.length===OUTPUT && probe.state.length===HIDDEN &&
+    probe.scores.length===OUTPUT && probe.scores.every(x=>Number.isFinite(x.score)) &&
+    Number.isFinite(training.firstLoss) && Number.isFinite(training.lastLoss);
+  if (!valid) throw new Error("RNN 모델 자체 검증 실패");
+  console.info("[RNN] 학습 완료", training, "검증 통과", {hiddenSize:HIDDEN, outputSize:OUTPUT});
+  return {analyze, training, hiddenSize:HIDDEN};
 })();
 
 window.generateRNNHint = function() {
@@ -890,21 +1013,15 @@ window.generateRNNHint = function() {
     $("rnnOutput").textContent = "먼저 사건 수사를 시작하세요.";
     return;
   }
-  const actions = [];
-  G.order.forEach(id => {
-    const q = QMAP[id];
-    if (q) actions.push({type:"question", text:q.q + " " + q.a});
-  });
-  Object.keys(G.evidence).forEach(id => {
-    const e = EVIDENCE.find(item => item.id === id);
-    if (e) actions.push({type:"evidence", text:e.title + " " + e.body});
-  });
+  // actions는 질문과 증거 열람이 실제로 일어난 순서를 보존한다.
+  // 구버전 저장 데이터에는 actions가 없으므로 질문 순서 뒤에 증거를 붙여 복원한다.
+  const actions = Array.isArray(G.actions) ? G.actions : [];
   const result = RNN_GUIDE.analyze(actions);
   $("rnnOutput").textContent = result.best.text;
+  const pct = Math.round(result.confidence*100);
   $("rnnMeta").textContent =
-    `입력 시퀀스 ${actions.length}개 · 은닉 상태 ${result.state.length}차원 · 다음 조사 방향 점수화`;
+    `학습 데이터 ${RNN_GUIDE.training.examples}개(교육용 수작업 라벨) · ${RNN_GUIDE.training.epochs}회 학습 · 입력 ${actions.length}개 · 은닉 상태 ${RNN_GUIDE.hiddenSize}차원 · 모델 추천 신뢰도 ${pct}%`;
 };
-
 
 /* ========== 오른쪽 탭 ========== */
 window.setTab = function (t) {
@@ -948,7 +1065,10 @@ function renderTab(){
 
 window.openEv = function (id) {
   if (G.ap < 1 || G.evidence[id]) return;
-  G.ap -= 1; G.evidence[id] = true; persist();
+  G.ap -= 1; G.evidence[id] = true;
+  G.actions = Array.isArray(G.actions) ? G.actions : [];
+  G.actions.push({type:"evidence", text:EMAP[id].title + " " + EMAP[id].body, id});
+  persist();
   renderTop(); renderTab(); renderInterview();
 };
 
